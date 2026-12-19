@@ -1,0 +1,445 @@
+"""Pydantic schemas — API contracts and the shared LangGraph state shape."""
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any, Literal, TypedDict
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+Eligibility = Literal["eligible", "potentially_eligible", "not_eligible"]
+Bucket = Literal["ambitious", "target", "safer", "excluded"]
+ApplicationStatus = Literal[
+    "shortlisted",
+    "preparing_documents",
+    "ready_to_apply",
+    "submitted",
+    "under_review",
+    "interview",
+    "accepted",
+    "rejected",
+    "withdrawn",
+]
+
+
+# --------------------------------------------------------------------------- auth
+class RegisterIn(BaseModel):
+    full_name: str = Field(min_length=2, max_length=160)
+    email: EmailStr
+    password: str = Field(min_length=6, max_length=128)
+
+
+class LoginIn(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: "UserOut"
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    full_name: str
+    email: str
+    role: str
+    created_at: datetime
+
+
+# --------------------------------------------------------------------------- profile
+class ProfileIn(BaseModel):
+    degree: str | None = None
+    major: str | None = None
+    university_name: str | None = None
+    cgpa: float | None = Field(default=None, ge=0)
+    cgpa_scale: float = Field(default=4.0, gt=0)
+    graduation_year: int | None = None
+    specialization: str | None = None
+    ielts: float | None = Field(default=None, ge=0, le=9)
+    toefl: int | None = Field(default=None, ge=0, le=120)
+    other_language_test: str | None = None
+    gre: int | None = None
+    gmat: int | None = None
+    work_experience_years: float | None = Field(default=None, ge=0, le=60)
+    research_experience: str | None = None
+    custom_instructions: str | None = None
+
+    @field_validator("cgpa")
+    @classmethod
+    def _cgpa_positive(cls, v: float | None) -> float | None:
+        if v is not None and v < 0:
+            raise ValueError("cgpa must be >= 0")
+        return v
+
+
+class PreferenceIn(BaseModel):
+    desired_degree: str | None = "Masters"
+    desired_field: str | None = None
+    preferred_countries: list[str] = Field(default_factory=list)
+    preferred_intake: str | None = "Flexible"
+    program_duration_years: float | None = None
+    study_mode: str | None = "On-campus"
+    tuition_budget_annual: float | None = Field(default=None, ge=0)
+    currency: str = "EUR"
+    living_budget_annual: float | None = Field(default=None, ge=0)
+    scholarship_preference: str = "Any available funding"
+    needs_funding: bool = False
+
+
+class ProfileOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    user_id: str
+    degree: str | None = None
+    major: str | None = None
+    university_name: str | None = None
+    cgpa: float | None = None
+    cgpa_scale: float = 4.0
+    graduation_year: int | None = None
+    specialization: str | None = None
+    ielts: float | None = None
+    toefl: int | None = None
+    other_language_test: str | None = None
+    gre: int | None = None
+    gmat: int | None = None
+    work_experience_years: float | None = None
+    research_experience: str | None = None
+    custom_instructions: str | None = None
+
+
+class PreferenceOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    user_id: str
+    desired_degree: str | None = None
+    desired_field: str | None = None
+    preferred_countries: list[str] = Field(default_factory=list)
+    preferred_intake: str | None = None
+    program_duration_years: float | None = None
+    study_mode: str | None = None
+    tuition_budget_annual: float | None = None
+    currency: str = "EUR"
+    living_budget_annual: float | None = None
+    scholarship_preference: str = "Any available funding"
+    needs_funding: bool = False
+
+
+class ProfileBundle(BaseModel):
+    profile: ProfileOut | None = None
+    preferences: PreferenceOut | None = None
+    completion: dict[str, Any] = Field(default_factory=dict)
+
+
+class CompletionOut(BaseModel):
+    percent: int
+    missing: list[str]
+    sections: dict[str, int]
+
+
+# --------------------------------------------------------------------------- search
+class SearchRequest(BaseModel):
+    custom_instructions: str | None = None
+    override_countries: list[str] | None = None
+    override_budget: float | None = Field(default=None, ge=0)
+    override_currency: str | None = None
+    override_field: str | None = None
+    override_degree: str | None = None
+    include_not_eligible: bool = False
+    limit: int = 12
+    use_llm: bool | None = None
+
+
+class CheckOut(BaseModel):
+    kind: str
+    label: str
+    required: bool = True
+    status: Literal["pass", "fail", "unknown", "not_required"]
+    student_value: str | None = None
+    required_value: str | None = None
+    detail: str | None = None
+
+
+class RecommendationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    run_id: str
+    program_id: str
+    eligibility: str
+    bucket: str
+    score: float
+    score_breakdown: dict[str, Any] = Field(default_factory=dict)
+    checks: list[dict[str, Any]] = Field(default_factory=list)
+    reasons: list[str] = Field(default_factory=list)
+    missing_info: list[str] = Field(default_factory=list)
+    estimated_annual_cost: float | None = None
+    cost_currency: str | None = None
+    scholarship_matches: list[dict[str, Any]] = Field(default_factory=list)
+    explanation_source: str = "template"
+    requirement_snapshot: dict[str, Any] = Field(default_factory=dict)
+
+
+class ProgramOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    university_id: str
+    # denormalised university fields (used by the UI, fill rate 100%)
+    university_name: str | None = None
+    country: str | None = None
+    city: str | None = None
+    website: str | None = None
+    is_public: bool | None = None
+    ranking_note: str | None = None
+    name: str
+    degree_level: str
+    field: str
+    duration_years: float | None = None
+    study_mode: str | None = None
+    language_of_instruction: str | None = None
+    annual_tuition: float | None = None
+    currency: str = "EUR"
+    application_deadline: str | None = None
+    intakes: list[str] = Field(default_factory=list)
+    application_fee: float | None = None
+    application_portal: str | None = None
+    official_program_url: str | None = None
+    official_requirements_url: str | None = None
+    source_type: str = "official"
+    last_verified: str | None = None
+    data_quality: str = "verified"
+    verification_note: str | None = None
+
+
+class UniversityOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    name: str
+    country: str
+    city: str | None = None
+    website: str | None = None
+    is_public: bool | None = None
+    ranking_note: str | None = None
+
+
+class ProgramDetailOut(BaseModel):
+    program: ProgramOut
+    university: UniversityOut
+    requirements: list[dict[str, Any]] = Field(default_factory=list)
+    scholarships: list[dict[str, Any]] = Field(default_factory=list)
+    sources: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class RecommendationCardOut(BaseModel):
+    """Joined view for the UI: recommendation + program + university."""
+
+    recommendation: RecommendationOut
+    program: ProgramOut
+    university: UniversityOut
+    requirements: list[dict[str, Any]] = Field(default_factory=list)
+    scholarships: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class SearchResponse(BaseModel):
+    run_id: str
+    duration_ms: int
+    intent: dict[str, Any] = Field(default_factory=dict)
+    trace: list[dict[str, Any]] = Field(default_factory=list)
+    candidates_considered: int = 0
+    recommendations: list[RecommendationCardOut] = Field(default_factory=list)
+    counts: dict[str, int] = Field(default_factory=dict)
+    llm_used: bool = False
+    notes: list[str] = Field(default_factory=list)
+
+
+# --------------------------------------------------------------------------- applications
+class ApplicationCreate(BaseModel):
+    program_id: str
+    intake: str | None = None
+
+
+class TaskOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    application_id: str
+    title: str
+    description: str | None = None
+    category: str = "general"
+    due_date: str | None = None
+    offset_days_before_deadline: int | None = None
+    status: str = "todo"
+    order_index: int = 0
+
+
+class ChecklistItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    application_id: str
+    doc_type: str
+    label: str
+    required: bool = True
+    status: str = "missing"
+    note: str | None = None
+    document_id: str | None = None
+
+
+class ApplicationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    user_id: str
+    program_id: str
+    status: str
+    deadline: str | None = None
+    intake: str | None = None
+    plan_generated_at: datetime | None = None
+    submitted_at: datetime | None = None
+    notes: str | None = None
+
+
+class ApplicationDetailOut(BaseModel):
+    application: ApplicationOut
+    program: ProgramOut
+    university: UniversityOut
+    tasks: list[TaskOut] = Field(default_factory=list)
+    checklist: list[ChecklistItemOut] = Field(default_factory=list)
+    documents: list["DocumentOut"] = Field(default_factory=list)
+    readiness: dict[str, Any] = Field(default_factory=dict)
+    next_steps: list[str] = Field(default_factory=list)
+
+
+class ApplicationStatusIn(BaseModel):
+    status: ApplicationStatus
+    notes: str | None = None
+
+
+class TaskUpdateIn(BaseModel):
+    status: Literal["todo", "in_progress", "done"] | None = None
+    due_date: str | None = None
+    title: str | None = None
+    description: str | None = None
+
+
+class ChecklistUpdateIn(BaseModel):
+    status: Literal["missing", "uploaded", "needs_review", "not_applicable", "will_provide_later"]
+    note: str | None = None
+    document_id: str | None = None
+
+
+# --------------------------------------------------------------------------- documents
+class DocumentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    user_id: str
+    filename: str
+    content_type: str | None = None
+    size_bytes: int | None = None
+    declared_type: str | None = None
+    detected_type: str | None = None
+    detection_confidence: float | None = None
+    text_extractable: bool = False
+    extracted_chars: int = 0
+    extracted_facts: dict[str, Any] = Field(default_factory=dict)
+    readability: str = "unknown"
+    created_at: datetime
+
+
+class GapAnalysisOut(BaseModel):
+    application_id: str
+    readiness_percent: int
+    ready: int
+    required_total: int
+    items: list[dict[str, Any]] = Field(default_factory=list)
+    attention: list[dict[str, Any]] = Field(default_factory=list)
+    disclaimer: str = (
+        "StudyPath checks file presence, readability and extracted content only. "
+        "It does not verify authenticity of certificates."
+    )
+
+
+# --------------------------------------------------------------------------- SOP / CV
+class SopGenerateIn(BaseModel):
+    application_id: str | None = None
+    program_id: str | None = None
+    facts: dict[str, Any] = Field(default_factory=dict)
+    # keys: motivation, projects[], achievements[], career_goal, why_program, why_country
+    use_llm: bool | None = None
+
+
+class SopDraftOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    user_id: str
+    application_id: str | None = None
+    title: str
+    outline: list[dict[str, Any]] = Field(default_factory=list)
+    content: str | None = None
+    input_facts: dict[str, Any] = Field(default_factory=dict)
+    generator: str = "template"
+    approved: bool = False
+
+
+class SopSaveIn(BaseModel):
+    content: str
+    approved: bool = False
+
+
+class CvReviewOut(BaseModel):
+    score: int
+    missing_sections: list[str] = Field(default_factory=list)
+    present_sections: list[str] = Field(default_factory=list)
+    suggestions: list[dict[str, Any]] = Field(default_factory=list)
+    word_count: int = 0
+
+
+# --------------------------------------------------------------------------- dashboard
+class DashboardOut(BaseModel):
+    user: UserOut
+    completion: CompletionOut
+    saved_count: int
+    applications_by_status: dict[str, int] = Field(default_factory=dict)
+    upcoming_deadlines: list[dict[str, Any]] = Field(default_factory=list)
+    pending_tasks: list[dict[str, Any]] = Field(default_factory=list)
+    latest_run: dict[str, Any] | None = None
+    document_count: int = 0
+    recent_activity: list[dict[str, Any]] = Field(default_factory=list)
+
+
+# --------------------------------------------------------------------------- agent state
+class StudyPathState(TypedDict, total=False):
+    """Shared LangGraph state for Agent 1 (research -> recommendation)."""
+
+    user_id: str
+    student_profile: dict[str, Any]
+    preferences: dict[str, Any]
+    custom_instructions: str
+    overrides: dict[str, Any]
+    parsed_intent: dict[str, Any]
+    candidate_programs: list[dict[str, Any]]
+    program_bundles: dict[str, dict[str, Any]]
+    requirement_sets: dict[str, list[dict[str, Any]]]
+    eligibility_results: list[dict[str, Any]]
+    recommendations: list[dict[str, Any]]
+    run_id: str
+    trace: list[dict[str, Any]]
+    notes: list[str]
+    llm_used: bool
+    limit: int
+
+
+class ApplicationPlanState(TypedDict, total=False):
+    """Shared LangGraph state for Agent 2 (application planning)."""
+
+    user_id: str
+    application_id: str
+    program: dict[str, Any]
+    student_profile: dict[str, Any]
+    documents: list[dict[str, Any]]
+    checklist: list[dict[str, Any]]
+    readiness: dict[str, Any]
+    tasks: list[dict[str, Any]]
+    next_steps: list[str]
+    trace: list[dict[str, Any]]
+
+
+UserOut.model_rebuild()
+ApplicationDetailOut.model_rebuild()

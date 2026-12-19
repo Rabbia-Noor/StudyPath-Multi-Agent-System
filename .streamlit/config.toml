@@ -1,0 +1,22 @@
+[theme]
+base = "light"
+primaryColor = "#4f46e5"
+backgroundColor = "#f5f6fa"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#0f172a"
+font = "sans serif"
+
+[server]
+headless = true
+port = 8501
+address = "0.0.0.0"
+enableCORS = true
+enableXsrfProtection = true
+# Allow the sandbox preview proxy origin to open the WebSocket connection.
+allowedHosts = ["*"]
+corsAllowedOrigins = ["*"]
+fileWatcherType = "none"
+maxUploadSize = 25
+
+[browser]
+gatherUsageStats = false

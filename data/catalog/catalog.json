@@ -1,0 +1,2784 @@
+{
+  "version": "1.0.0",
+  "generated": "2026-11-20",
+  "data_notice": "Prototype sample catalog. Values are illustrative approximations compiled for an academic project; always confirm fees, deadlines and requirements on the official programme page before applying.",
+  "universities": [
+    {
+      "id": "tum",
+      "name": "Technical University of Munich",
+      "country": "Germany",
+      "city": "Munich",
+      "website": "https://www.tum.de/en/",
+      "is_public": true,
+      "ranking_note": "Top-ranked German technical university"
+    },
+    {
+      "id": "rwth",
+      "name": "RWTH Aachen University",
+      "country": "Germany",
+      "city": "Aachen",
+      "website": "https://www.rwth-aachen.de/",
+      "is_public": true,
+      "ranking_note": "Large public technical university"
+    },
+    {
+      "id": "tub",
+      "name": "Technische Universität Berlin",
+      "country": "Germany",
+      "city": "Berlin",
+      "website": "https://www.tu.berlin/en/",
+      "is_public": true,
+      "ranking_note": "Public technical university"
+    },
+    {
+      "id": "stuttgart",
+      "name": "University of Stuttgart",
+      "country": "Germany",
+      "city": "Stuttgart",
+      "website": "https://www.uni-stuttgart.de/en/",
+      "is_public": true,
+      "ranking_note": "Public research university"
+    },
+    {
+      "id": "lmu",
+      "name": "Ludwig Maximilian University of Munich",
+      "country": "Germany",
+      "city": "Munich",
+      "website": "https://www.lmu.de/en/",
+      "is_public": true,
+      "ranking_note": "Large public research university"
+    },
+    {
+      "id": "th-koeln",
+      "name": "TH Köln (University of Applied Sciences)",
+      "country": "Germany",
+      "city": "Cologne",
+      "website": "https://www.th-koeln.de/en/",
+      "is_public": true,
+      "ranking_note": "University of applied sciences"
+    },
+    {
+      "id": "polimi",
+      "name": "Politecnico di Milano",
+      "country": "Italy",
+      "city": "Milan",
+      "website": "https://www.polimi.it/en/",
+      "is_public": true,
+      "ranking_note": "Leading Italian technical university"
+    },
+    {
+      "id": "unibo",
+      "name": "University of Bologna",
+      "country": "Italy",
+      "city": "Bologna",
+      "website": "https://www.unibo.it/en/",
+      "is_public": true,
+      "ranking_note": "Oldest university in continuous operation"
+    },
+    {
+      "id": "sapienza",
+      "name": "Sapienza University of Rome",
+      "country": "Italy",
+      "city": "Rome",
+      "website": "https://www.uniroma1.it/en/",
+      "is_public": true,
+      "ranking_note": "Largest European university"
+    },
+    {
+      "id": "unipd",
+      "name": "University of Padova",
+      "country": "Italy",
+      "city": "Padova",
+      "website": "https://www.unipd.it/en/",
+      "is_public": true,
+      "ranking_note": "Public research university"
+    },
+    {
+      "id": "polito",
+      "name": "Politecnico di Torino",
+      "country": "Italy",
+      "city": "Turin",
+      "website": "https://www.polito.it/en/",
+      "is_public": true,
+      "ranking_note": "Technical university"
+    },
+    {
+      "id": "unipv",
+      "name": "University of Pavia",
+      "country": "Italy",
+      "city": "Pavia",
+      "website": "https://www.unipv.eu/",
+      "is_public": true,
+      "ranking_note": "Public research university"
+    },
+    {
+      "id": "uw",
+      "name": "University of Warsaw",
+      "country": "Poland",
+      "city": "Warsaw",
+      "website": "https://www.uw.edu.pl/en/",
+      "is_public": true,
+      "ranking_note": "Largest Polish university"
+    },
+    {
+      "id": "agh",
+      "name": "AGH University of Krakow",
+      "country": "Poland",
+      "city": "Krakow",
+      "website": "https://www.agh.edu.pl/en/",
+      "is_public": true,
+      "ranking_note": "Technical university"
+    },
+    {
+      "id": "tudelft",
+      "name": "Delft University of Technology",
+      "country": "Netherlands",
+      "city": "Delft",
+      "website": "https://www.tudelft.nl/en/",
+      "is_public": true,
+      "ranking_note": "Top European technical university"
+    },
+    {
+      "id": "utwente",
+      "name": "University of Twente",
+      "country": "Netherlands",
+      "city": "Enschede",
+      "website": "https://www.utwente.nl/en/",
+      "is_public": true,
+      "ranking_note": "Public technical university"
+    },
+    {
+      "id": "kth",
+      "name": "KTH Royal Institute of Technology",
+      "country": "Sweden",
+      "city": "Stockholm",
+      "website": "https://www.kth.se/en/",
+      "is_public": true,
+      "ranking_note": "Leading Nordic technical university"
+    },
+    {
+      "id": "lund",
+      "name": "Lund University",
+      "country": "Sweden",
+      "city": "Lund",
+      "website": "https://www.lunduniversity.lu.se/",
+      "is_public": true,
+      "ranking_note": "Comprehensive public university"
+    },
+    {
+      "id": "aalto",
+      "name": "Aalto University",
+      "country": "Finland",
+      "city": "Espoo",
+      "website": "https://www.aalto.fi/en/",
+      "is_public": true,
+      "ranking_note": "Nordic design and technology university"
+    },
+    {
+      "id": "utu",
+      "name": "University of Turku",
+      "country": "Finland",
+      "city": "Turku",
+      "website": "https://www.utu.fi/en/",
+      "is_public": true,
+      "ranking_note": "Public multidisciplinary university"
+    }
+  ],
+  "programs": [
+    {
+      "id": "tum-ms-informatics",
+      "university_id": "tum",
+      "name": "MSc Informatics",
+      "degree_level": "Masters",
+      "field": "Computer Science",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 8000,
+      "currency": "EUR",
+      "application_deadline": "2027-01-15",
+      "intakes": [
+        "Winter 2027",
+        "Summer 2027"
+      ],
+      "application_fee": 0,
+      "application_portal": "https://campus.tum.de/",
+      "official_program_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-master-of-science-msc",
+      "official_requirements_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-master-of-science-msc",
+      "data_quality": "verified",
+      "verification_note": "Non-EU tuition fees for Bavarian universities are set per semester and may change; confirm the current amount.",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree (typically 4 years)",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Relevant field (Informatics / Computer Science)",
+          "value": "Computer Science, Informatics, Software Engineering, Data Science",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Strong academic record (≈3.0 on a 4.0 scale)",
+          "value": "3.0 / 4.0",
+          "numeric_value": 3.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "6.5",
+          "numeric_value": 6.5,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT (alternative to IELTS)",
+          "value": "88",
+          "numeric_value": 88,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "gre",
+          "label": "GRE General (recommended for non-EU applicants)",
+          "value": "Quantitative 157",
+          "numeric_value": 157,
+          "priority": "preferred",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "other",
+          "label": "Curriculum analysis by the department (Eignungsfeststellung)",
+          "value": "Pass/Fail",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "TUM Merit Scholarship for International Students",
+          "coverage": "partial",
+          "amount_per_year": 3000,
+          "currency": "EUR",
+          "eligibility": "Enrolled international students with excellent academic results",
+          "min_cgpa": 3.5,
+          "deadline": "2027-03-31",
+          "requires_separate_application": true,
+          "url": "https://www.tum.de/en/studies/fees-and-financial-aid/scholarships"
+        },
+        {
+          "name": "DAAD EPOS / Study Scholarships",
+          "coverage": "partial",
+          "amount_per_year": 11000,
+          "currency": "EUR",
+          "eligibility": "Graduates from developing countries with a 4-year bachelor's degree",
+          "min_cgpa": 3.0,
+          "deadline": "2026-10-15",
+          "requires_separate_application": true,
+          "url": "https://www.daad.de/en/"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-master-of-science-msc",
+          "source_type": "official_program_page",
+          "title": "Technical University of Munich — MSc Informatics",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-master-of-science-msc",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.tum.de/en/studies/fees-and-financial-aid/scholarships",
+          "source_type": "scholarship_page",
+          "title": "TUM Merit Scholarship for International Students",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.daad.de/en/",
+          "source_type": "scholarship_page",
+          "title": "DAAD EPOS / Study Scholarships",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "tum-ms-data-engineering",
+      "university_id": "tum",
+      "name": "MSc Data Engineering and Analytics",
+      "degree_level": "Masters",
+      "field": "Data Science",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 8000,
+      "currency": "EUR",
+      "application_deadline": "2027-01-15",
+      "intakes": [
+        "Winter 2027"
+      ],
+      "application_fee": 0,
+      "application_portal": "https://campus.tum.de/",
+      "official_program_url": "https://www.tum.de/en/studies/degree-programs/detail/data-engineering-and-analytics-master-of-science-msc",
+      "official_requirements_url": "https://www.tum.de/en/studies/degree-programs/detail/data-engineering-and-analytics-master-of-science-msc",
+      "data_quality": "verified",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science, Informatics, Mathematics or related",
+          "value": "Computer Science, Informatics, Mathematics, Statistics, Data Science, Electrical Engineering",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum grade ≈3.0 (4.0 scale)",
+          "value": "3.0 / 4.0",
+          "numeric_value": 3.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "6.5",
+          "numeric_value": 6.5,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "88",
+          "numeric_value": 88,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "TUM Merit Scholarship for International Students",
+          "coverage": "partial",
+          "amount_per_year": 3000,
+          "currency": "EUR",
+          "eligibility": "Enrolled international students with excellent results",
+          "min_cgpa": 3.5,
+          "deadline": "2027-03-31",
+          "requires_separate_application": true,
+          "url": "https://www.tum.de/en/studies/fees-and-financial-aid/scholarships"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.tum.de/en/studies/degree-programs/detail/data-engineering-and-analytics-master-of-science-msc",
+          "source_type": "official_program_page",
+          "title": "Technical University of Munich — MSc Data Engineering and Analytics",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.tum.de/en/studies/degree-programs/detail/data-engineering-and-analytics-master-of-science-msc",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.tum.de/en/studies/fees-and-financial-aid/scholarships",
+          "source_type": "scholarship_page",
+          "title": "TUM Merit Scholarship for International Students",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "rwth-ms-cs",
+      "university_id": "rwth",
+      "name": "MSc Computer Science",
+      "degree_level": "Masters",
+      "field": "Computer Science",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 0,
+      "currency": "EUR",
+      "application_deadline": "2027-03-01",
+      "intakes": [
+        "Winter 2027",
+        "Summer 2027"
+      ],
+      "application_fee": 0,
+      "application_portal": "https://online.rwth-aachen.de/",
+      "official_program_url": "https://www.rwth-aachen.de/go/id/bqgi",
+      "official_requirements_url": "https://www.rwth-aachen.de/go/id/bqgi",
+      "data_quality": "verified",
+      "verification_note": "No tuition fee; a semester contribution of roughly EUR 300 applies.",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science or closely related",
+          "value": "Computer Science, Informatics, Software Engineering",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum grade ≈2.5 (German scale, ≈3.0 on a 4.0 scale)",
+          "value": "3.0 / 4.0",
+          "numeric_value": 3.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "6.5",
+          "numeric_value": 6.5,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "90",
+          "numeric_value": 90,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "other",
+          "label": "GRE not required",
+          "value": null,
+          "numeric_value": null,
+          "priority": "preferred",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "DAAD Study Scholarships",
+          "coverage": "partial",
+          "amount_per_year": 11000,
+          "currency": "EUR",
+          "eligibility": "Graduates with a 4-year bachelor's degree from eligible countries",
+          "min_cgpa": 3.0,
+          "deadline": "2026-10-15",
+          "requires_separate_application": true,
+          "url": "https://www.daad.de/en/"
+        },
+        {
+          "name": "RWTH Deutschlandstipendium",
+          "coverage": "partial",
+          "amount_per_year": 3600,
+          "currency": "EUR",
+          "eligibility": "Enrolled students with strong academic performance and social engagement",
+          "min_cgpa": 3.3,
+          "deadline": "2027-09-30",
+          "requires_separate_application": true,
+          "url": "https://www.rwth-aachen.de/"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.rwth-aachen.de/go/id/bqgi",
+          "source_type": "official_program_page",
+          "title": "RWTH Aachen University — MSc Computer Science",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.rwth-aachen.de/go/id/bqgi",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.daad.de/en/",
+          "source_type": "scholarship_page",
+          "title": "DAAD Study Scholarships",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.rwth-aachen.de/",
+          "source_type": "scholarship_page",
+          "title": "RWTH Deutschlandstipendium",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "tub-ms-cs",
+      "university_id": "tub",
+      "name": "MSc Computer Science",
+      "degree_level": "Masters",
+      "field": "Computer Science",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 0,
+      "currency": "EUR",
+      "application_deadline": "2027-02-28",
+      "intakes": [
+        "Winter 2027"
+      ],
+      "application_fee": 0,
+      "application_portal": "https://www.tu.berlin/en/studying/application",
+      "official_program_url": "https://www.tu.berlin/en/studying/programs/computer-science-msc",
+      "official_requirements_url": "https://www.tu.berlin/en/studying/programs/computer-science-msc",
+      "data_quality": "verified",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science or equivalent",
+          "value": "Computer Science, Informatics, Software Engineering, Information Technology",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum grade ≈3.0 (4.0 scale)",
+          "value": "3.0 / 4.0",
+          "numeric_value": 3.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "6.5",
+          "numeric_value": 6.5,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "87",
+          "numeric_value": 87,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "other",
+          "label": "Uni-Assist document pre-check",
+          "value": "Required",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "DAAD Study Scholarships",
+          "coverage": "partial",
+          "amount_per_year": 11000,
+          "currency": "EUR",
+          "eligibility": "Graduates from eligible developing countries",
+          "min_cgpa": 3.0,
+          "deadline": "2026-10-15",
+          "requires_separate_application": true,
+          "url": "https://www.daad.de/en/"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.tu.berlin/en/studying/programs/computer-science-msc",
+          "source_type": "official_program_page",
+          "title": "Technische Universität Berlin — MSc Computer Science",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.tu.berlin/en/studying/programs/computer-science-msc",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.daad.de/en/",
+          "source_type": "scholarship_page",
+          "title": "DAAD Study Scholarships",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "stuttgart-ms-ai",
+      "university_id": "stuttgart",
+      "name": "MSc Artificial Intelligence",
+      "degree_level": "Masters",
+      "field": "Artificial Intelligence",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 3000,
+      "currency": "EUR",
+      "application_deadline": "2027-01-15",
+      "intakes": [
+        "Winter 2027"
+      ],
+      "application_fee": 0,
+      "application_portal": "https://www.uni-stuttgart.de/en/study/application/",
+      "official_program_url": "https://www.uni-stuttgart.de/en/study/courses/artificial-intelligence/",
+      "official_requirements_url": "https://www.uni-stuttgart.de/en/study/courses/artificial-intelligence/",
+      "data_quality": "verified",
+      "verification_note": "Baden-Württemberg charges non-EU students EUR 1,500 per semester; confirm current fees.",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science, Mathematics, Engineering or related",
+          "value": "Computer Science, Informatics, Mathematics, Electrical Engineering, Data Science",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum grade ≈2.5 (German scale)",
+          "value": "3.0 / 4.0",
+          "numeric_value": 3.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "6.5",
+          "numeric_value": 6.5,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "90",
+          "numeric_value": 90,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "DAAD Study Scholarships",
+          "coverage": "partial",
+          "amount_per_year": 11000,
+          "currency": "EUR",
+          "eligibility": "Graduates from eligible developing countries",
+          "min_cgpa": 3.0,
+          "deadline": "2026-10-15",
+          "requires_separate_application": true,
+          "url": "https://www.daad.de/en/"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.uni-stuttgart.de/en/study/courses/artificial-intelligence/",
+          "source_type": "official_program_page",
+          "title": "University of Stuttgart — MSc Artificial Intelligence",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.uni-stuttgart.de/en/study/courses/artificial-intelligence/",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.daad.de/en/",
+          "source_type": "scholarship_page",
+          "title": "DAAD Study Scholarships",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "lmu-ms-data-science",
+      "university_id": "lmu",
+      "name": "MSc Data Science",
+      "degree_level": "Masters",
+      "field": "Data Science",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 0,
+      "currency": "EUR",
+      "application_deadline": "2027-01-15",
+      "intakes": [
+        "Winter 2027"
+      ],
+      "application_fee": 0,
+      "application_portal": "https://www.lmu.de/en/study/application/",
+      "official_program_url": "https://www.lmu.de/en/study/all-degrees/master/data-science/",
+      "official_requirements_url": "https://www.lmu.de/en/study/all-degrees/master/data-science/",
+      "data_quality": "needs_verification",
+      "verification_note": "LMU charges tuition to non-EU applicants for some programmes — verify the current fee status.",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Statistics, Mathematics, Computer Science or related",
+          "value": "Statistics, Mathematics, Computer Science, Data Science, Physics, Economics",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum grade ≈3.2 (4.0 scale)",
+          "value": "3.2 / 4.0",
+          "numeric_value": 3.2,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "7.0",
+          "numeric_value": 7.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "95",
+          "numeric_value": 95,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "other",
+          "label": "Subject aptitude assessment (Eignungsverfahren)",
+          "value": "Required",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "TUM/LMU Merit Programmes",
+          "coverage": "partial",
+          "amount_per_year": 3000,
+          "currency": "EUR",
+          "eligibility": "Enrolled international students with excellent results",
+          "min_cgpa": 3.5,
+          "deadline": "2027-03-31",
+          "requires_separate_application": true,
+          "url": null
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.lmu.de/en/study/all-degrees/master/data-science/",
+          "source_type": "official_program_page",
+          "title": "Ludwig Maximilian University of Munich — MSc Data Science",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.lmu.de/en/study/all-degrees/master/data-science/",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "th-koeln-ms-cs",
+      "university_id": "th-koeln",
+      "name": "MSc Computer Science (Applied)",
+      "degree_level": "Masters",
+      "field": "Computer Science",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 0,
+      "currency": "EUR",
+      "application_deadline": "2027-04-30",
+      "intakes": [
+        "Winter 2027"
+      ],
+      "application_fee": 0,
+      "application_portal": "https://www.th-koeln.de/en/studies/application/",
+      "official_program_url": "https://www.th-koeln.de/en/studies/masters-programs/",
+      "official_requirements_url": "https://www.th-koeln.de/en/studies/masters-programs/",
+      "data_quality": "needs_verification",
+      "verification_note": "Programme offered by a University of Applied Sciences; confirm eligibility rules for international degrees.",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree (University of Applied Sciences or equivalent)",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science or related",
+          "value": "Computer Science, Informatics, Software Engineering, Information Systems",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum grade ≈2.7 (German scale, ≈2.9 on a 4.0 scale)",
+          "value": "2.9 / 4.0",
+          "numeric_value": 2.9,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "6.5",
+          "numeric_value": 6.5,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "other",
+          "label": "Relevant practical experience is weighted favourably",
+          "value": null,
+          "numeric_value": null,
+          "priority": "preferred",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "DAAD Study Scholarships",
+          "coverage": "partial",
+          "amount_per_year": 11000,
+          "currency": "EUR",
+          "eligibility": "Graduates from eligible developing countries",
+          "min_cgpa": 3.0,
+          "deadline": "2026-10-15",
+          "requires_separate_application": true,
+          "url": "https://www.daad.de/en/"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.th-koeln.de/en/studies/masters-programs/",
+          "source_type": "official_program_page",
+          "title": "TH Köln (University of Applied Sciences) — MSc Computer Science (Applied)",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.th-koeln.de/en/studies/masters-programs/",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.daad.de/en/",
+          "source_type": "scholarship_page",
+          "title": "DAAD Study Scholarships",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "polimi-ms-cs",
+      "university_id": "polimi",
+      "name": "MSc Computer Science and Engineering",
+      "degree_level": "Masters",
+      "field": "Computer Science",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 3900,
+      "currency": "EUR",
+      "application_deadline": "2027-02-10",
+      "intakes": [
+        "Fall 2027",
+        "Spring 2027"
+      ],
+      "application_fee": 50,
+      "application_portal": "https://www.polimi.it/en/applications",
+      "official_program_url": "https://www.polimi.it/en/programmes/laurea-magistrale/computer-science-and-engineering",
+      "official_requirements_url": "https://www.polimi.it/en/applications/admission-requirements",
+      "data_quality": "verified",
+      "verification_note": "Tuition is income-based for EU students and capped for non-EU students; confirm your band.",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree (minimum 180 ECTS)",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science, Computer Engineering or related",
+          "value": "Computer Science, Computer Engineering, Software Engineering, Informatics, Information Technology",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum GPA 3.0 / 4.0 equivalent",
+          "value": "3.0 / 4.0",
+          "numeric_value": 3.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "6.0",
+          "numeric_value": 6.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "78",
+          "numeric_value": 78,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "gre",
+          "label": "GRE not mandatory for this programme",
+          "value": null,
+          "numeric_value": null,
+          "priority": "preferred",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "other",
+          "label": "Portfolio of university projects is evaluated",
+          "value": null,
+          "numeric_value": null,
+          "priority": "preferred",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "Politecnico di Milano Merit Scholarship",
+          "coverage": "partial",
+          "amount_per_year": 5000,
+          "currency": "EUR",
+          "eligibility": "Non-EU admitted students with the highest admission scores",
+          "min_cgpa": 3.3,
+          "deadline": "2027-03-15",
+          "requires_separate_application": true,
+          "url": "https://www.polimi.it/en/financial-aid"
+        },
+        {
+          "name": "Invest Your Talent in Italy",
+          "coverage": "partial",
+          "amount_per_year": 900,
+          "currency": "EUR",
+          "eligibility": "Students from selected countries, including Pakistan, for eligible master's programmes",
+          "min_cgpa": 3.0,
+          "deadline": "2027-02-28",
+          "requires_separate_application": true,
+          "url": "https://investyourtalent.aics.gov.it/"
+        },
+        {
+          "name": "DSU Regional Scholarship (Lombardy)",
+          "coverage": "partial",
+          "amount_per_year": 7000,
+          "currency": "EUR",
+          "eligibility": "Based on family income and assets rather than academic merit",
+          "min_cgpa": null,
+          "deadline": "2027-07-31",
+          "requires_separate_application": true,
+          "url": "https://www.dsu.unimi.it/"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.polimi.it/en/programmes/laurea-magistrale/computer-science-and-engineering",
+          "source_type": "official_program_page",
+          "title": "Politecnico di Milano — MSc Computer Science and Engineering",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.polimi.it/en/applications/admission-requirements",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.polimi.it/en/financial-aid",
+          "source_type": "scholarship_page",
+          "title": "Politecnico di Milano Merit Scholarship",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://investyourtalent.aics.gov.it/",
+          "source_type": "scholarship_page",
+          "title": "Invest Your Talent in Italy",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.dsu.unimi.it/",
+          "source_type": "scholarship_page",
+          "title": "DSU Regional Scholarship (Lombardy)",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "polimi-ms-ai",
+      "university_id": "polimi",
+      "name": "MSc Artificial Intelligence and Data Analytics",
+      "degree_level": "Masters",
+      "field": "Artificial Intelligence",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 3900,
+      "currency": "EUR",
+      "application_deadline": "2027-02-10",
+      "intakes": [
+        "Fall 2027"
+      ],
+      "application_fee": 50,
+      "application_portal": "https://www.polimi.it/en/applications",
+      "official_program_url": "https://www.polimi.it/en/programmes/laurea-magistrale/artificial-intelligence-and-data-analytics",
+      "official_requirements_url": "https://www.polimi.it/en/applications/admission-requirements",
+      "data_quality": "verified",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science, Engineering, Mathematics or related",
+          "value": "Computer Science, Computer Engineering, Mathematics, Statistics, Electrical Engineering, Data Science",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum GPA 3.0 / 4.0 equivalent",
+          "value": "3.0 / 4.0",
+          "numeric_value": 3.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "6.0",
+          "numeric_value": 6.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "78",
+          "numeric_value": 78,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "Politecnico di Milano Merit Scholarship",
+          "coverage": "partial",
+          "amount_per_year": 5000,
+          "currency": "EUR",
+          "eligibility": "Non-EU admitted students with the highest admission scores",
+          "min_cgpa": 3.3,
+          "deadline": "2027-03-15",
+          "requires_separate_application": true,
+          "url": "https://www.polimi.it/en/financial-aid"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.polimi.it/en/programmes/laurea-magistrale/artificial-intelligence-and-data-analytics",
+          "source_type": "official_program_page",
+          "title": "Politecnico di Milano — MSc Artificial Intelligence and Data Analytics",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.polimi.it/en/applications/admission-requirements",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.polimi.it/en/financial-aid",
+          "source_type": "scholarship_page",
+          "title": "Politecnico di Milano Merit Scholarship",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "unibo-ms-ai",
+      "university_id": "unibo",
+      "name": "MSc Artificial Intelligence",
+      "degree_level": "Masters",
+      "field": "Artificial Intelligence",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 2900,
+      "currency": "EUR",
+      "application_deadline": "2027-03-05",
+      "intakes": [
+        "Fall 2027"
+      ],
+      "application_fee": 30,
+      "application_portal": "https://studentiunibo.unibo.it/",
+      "official_program_url": "https://www.unibo.it/en/study/second-cycle-degree/artificial-intelligence",
+      "official_requirements_url": "https://www.unibo.it/en/study/second-cycle-degree/artificial-intelligence",
+      "data_quality": "verified",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science, Engineering, Mathematics or related",
+          "value": "Computer Science, Informatics, Mathematics, Statistics, Engineering, Data Science",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum GPA 2.8 / 4.0 equivalent",
+          "value": "2.8 / 4.0",
+          "numeric_value": 2.8,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "6.0",
+          "numeric_value": 6.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "80",
+          "numeric_value": 80,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "other",
+          "label": "English-language degree holders may be exempt from a test",
+          "value": null,
+          "numeric_value": null,
+          "priority": "preferred",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "Unibo Action 1&2 Study Grant",
+          "coverage": "partial",
+          "amount_per_year": 11000,
+          "currency": "EUR",
+          "eligibility": "International applicants with a strong academic record",
+          "min_cgpa": 3.2,
+          "deadline": "2027-03-31",
+          "requires_separate_application": true,
+          "url": "https://www.unibo.it/en/study/bilateral-agreements/study-grants-and-fee-waivers"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.unibo.it/en/study/second-cycle-degree/artificial-intelligence",
+          "source_type": "official_program_page",
+          "title": "University of Bologna — MSc Artificial Intelligence",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.unibo.it/en/study/second-cycle-degree/artificial-intelligence",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.unibo.it/en/study/bilateral-agreements/study-grants-and-fee-waivers",
+          "source_type": "scholarship_page",
+          "title": "Unibo Action 1&2 Study Grant",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "sapienza-ms-cs",
+      "university_id": "sapienza",
+      "name": "MSc Computer Science",
+      "degree_level": "Masters",
+      "field": "Computer Science",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 2900,
+      "currency": "EUR",
+      "application_deadline": "2027-04-15",
+      "intakes": [
+        "Fall 2027"
+      ],
+      "application_fee": 0,
+      "application_portal": "https://www.uniroma1.it/en/pagina/apply",
+      "official_program_url": "https://corsidilaurea.uniroma1.it/en/course/2027/33502",
+      "official_requirements_url": "https://www.uniroma1.it/en/pagina/enrolment-international-students",
+      "data_quality": "verified",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science or related",
+          "value": "Computer Science, Informatics, Information Technology, Software Engineering, Computer Engineering",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum GPA 2.75 / 4.0 equivalent",
+          "value": "2.75 / 4.0",
+          "numeric_value": 2.75,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "6.0",
+          "numeric_value": 6.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "80",
+          "numeric_value": 80,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "other",
+          "label": "Admission interview may be requested",
+          "value": null,
+          "numeric_value": null,
+          "priority": "preferred",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "Sapienza International Student Scholarship",
+          "coverage": "partial",
+          "amount_per_year": 8000,
+          "currency": "EUR",
+          "eligibility": "International students with strong academic standing",
+          "min_cgpa": 3.0,
+          "deadline": "2027-04-30",
+          "requires_separate_application": true,
+          "url": "https://www.uniroma1.it/en/pagina/scholarships"
+        },
+        {
+          "name": "LazioDisco Regional Scholarship",
+          "coverage": "partial",
+          "amount_per_year": 6000,
+          "currency": "EUR",
+          "eligibility": "Based on family income and assets",
+          "min_cgpa": null,
+          "deadline": "2027-07-15",
+          "requires_separate_application": true,
+          "url": null
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://corsidilaurea.uniroma1.it/en/course/2027/33502",
+          "source_type": "official_program_page",
+          "title": "Sapienza University of Rome — MSc Computer Science",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.uniroma1.it/en/pagina/enrolment-international-students",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.uniroma1.it/en/pagina/scholarships",
+          "source_type": "scholarship_page",
+          "title": "Sapienza International Student Scholarship",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "unipd-ms-cs",
+      "university_id": "unipd",
+      "name": "MSc Computer Science",
+      "degree_level": "Masters",
+      "field": "Computer Science",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 2700,
+      "currency": "EUR",
+      "application_deadline": "2027-02-28",
+      "intakes": [
+        "Fall 2027"
+      ],
+      "application_fee": 30,
+      "application_portal": "https://apply.unipd.it/",
+      "official_program_url": "https://www.unipd.it/en/computer-science",
+      "official_requirements_url": "https://www.unipd.it/en/admissions-master-degrees",
+      "data_quality": "verified",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science, ICT or related",
+          "value": "Computer Science, Informatics, Information Technology, Software Engineering, Computer Engineering",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum GPA 2.7 / 4.0 equivalent",
+          "value": "2.7 / 4.0",
+          "numeric_value": 2.7,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "6.0",
+          "numeric_value": 6.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "80",
+          "numeric_value": 80,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "Unipd International Excellence Scholarship",
+          "coverage": "partial",
+          "amount_per_year": 8000,
+          "currency": "EUR",
+          "eligibility": "Outstanding international applicants",
+          "min_cgpa": 3.4,
+          "deadline": "2027-03-15",
+          "requires_separate_application": true,
+          "url": "https://www.unipd.it/en/scholarships"
+        },
+        {
+          "name": "Veneto Regional Grant",
+          "coverage": "partial",
+          "amount_per_year": 5500,
+          "currency": "EUR",
+          "eligibility": "Based on income and merit",
+          "min_cgpa": null,
+          "deadline": "2027-07-31",
+          "requires_separate_application": true,
+          "url": null
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.unipd.it/en/computer-science",
+          "source_type": "official_program_page",
+          "title": "University of Padova — MSc Computer Science",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.unipd.it/en/admissions-master-degrees",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.unipd.it/en/scholarships",
+          "source_type": "scholarship_page",
+          "title": "Unipd International Excellence Scholarship",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "polito-ms-ai",
+      "university_id": "polito",
+      "name": "MSc Artificial Intelligence",
+      "degree_level": "Masters",
+      "field": "Artificial Intelligence",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 3000,
+      "currency": "EUR",
+      "application_deadline": "2027-02-28",
+      "intakes": [
+        "Fall 2027"
+      ],
+      "application_fee": 20,
+      "application_portal": "https://apply.polito.it/",
+      "official_program_url": "https://www.polito.it/en/education/master-s-degree-programmes",
+      "official_requirements_url": "https://www.polito.it/en/education/admissions",
+      "data_quality": "verified",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science, Engineering, Mathematics",
+          "value": "Computer Science, Computer Engineering, Mathematics, Statistics, Engineering",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum GPA 2.8 / 4.0 equivalent",
+          "value": "2.8 / 4.0",
+          "numeric_value": 2.8,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "5.5",
+          "numeric_value": 5.5,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "72",
+          "numeric_value": 72,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "PoliTo International Scholarship",
+          "coverage": "partial",
+          "amount_per_year": 6000,
+          "currency": "EUR",
+          "eligibility": "International applicants with excellent academic records",
+          "min_cgpa": 3.3,
+          "deadline": "2027-04-15",
+          "requires_separate_application": true,
+          "url": "https://www.polito.it/en/education/tuition-fees-and-scholarships"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.polito.it/en/education/master-s-degree-programmes",
+          "source_type": "official_program_page",
+          "title": "Politecnico di Torino — MSc Artificial Intelligence",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.polito.it/en/education/admissions",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.polito.it/en/education/tuition-fees-and-scholarships",
+          "source_type": "scholarship_page",
+          "title": "PoliTo International Scholarship",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "unipv-ms-cs",
+      "university_id": "unipv",
+      "name": "MSc Computer Science",
+      "degree_level": "Masters",
+      "field": "Computer Science",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 2500,
+      "currency": "EUR",
+      "application_deadline": "2027-05-31",
+      "intakes": [
+        "Fall 2027"
+      ],
+      "application_fee": 0,
+      "application_portal": "https://web.unipv.it/en/international/admissions/",
+      "official_program_url": "https://www.unipv.eu/en/education/masters-degrees/",
+      "official_requirements_url": "https://www.unipv.eu/en/international/admission-requirements/",
+      "data_quality": "needs_verification",
+      "verification_note": "Requirements are set by the department each year; confirm the current call for applications.",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science, Engineering, Mathematics or related",
+          "value": "Computer Science, Informatics, Information Technology, Engineering, Mathematics, Physics",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum GPA 2.5 / 4.0 equivalent",
+          "value": "2.5 / 4.0",
+          "numeric_value": 2.5,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "5.5",
+          "numeric_value": 5.5,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "72",
+          "numeric_value": 72,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "EDiSU Lombardy Regional Grant",
+          "coverage": "partial",
+          "amount_per_year": 6500,
+          "currency": "EUR",
+          "eligibility": "Based on family income and academic merit",
+          "min_cgpa": null,
+          "deadline": "2027-07-15",
+          "requires_separate_application": true,
+          "url": null
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.unipv.eu/en/education/masters-degrees/",
+          "source_type": "official_program_page",
+          "title": "University of Pavia — MSc Computer Science",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.unipv.eu/en/international/admission-requirements/",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "uw-ms-cs",
+      "university_id": "uw",
+      "name": "MSc Computer Science",
+      "degree_level": "Masters",
+      "field": "Computer Science",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 3500,
+      "currency": "EUR",
+      "application_deadline": "2027-06-15",
+      "intakes": [
+        "Fall 2027"
+      ],
+      "application_fee": 85,
+      "application_portal": "https://irk.uw.edu.pl/en/",
+      "official_program_url": "https://www.uw.edu.pl/en/education/offer/masters/",
+      "official_requirements_url": "https://www.uw.edu.pl/en/candidates/international-candidates/",
+      "data_quality": "verified",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science, Mathematics or related",
+          "value": "Computer Science, Informatics, Mathematics, Information Technology",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum GPA 2.7 / 4.0 equivalent",
+          "value": "2.7 / 4.0",
+          "numeric_value": 2.7,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "6.0",
+          "numeric_value": 6.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "80",
+          "numeric_value": 80,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "NAWA Banach Scholarship",
+          "coverage": "partial",
+          "amount_per_year": 5000,
+          "currency": "EUR",
+          "eligibility": "Master's candidates from developing countries",
+          "min_cgpa": 3.0,
+          "deadline": "2027-03-31",
+          "requires_separate_application": true,
+          "url": "https://nawa.gov.pl/en/"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.uw.edu.pl/en/education/offer/masters/",
+          "source_type": "official_program_page",
+          "title": "University of Warsaw — MSc Computer Science",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.uw.edu.pl/en/candidates/international-candidates/",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://nawa.gov.pl/en/",
+          "source_type": "scholarship_page",
+          "title": "NAWA Banach Scholarship",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "agh-ms-cs",
+      "university_id": "agh",
+      "name": "MSc Computer Science",
+      "degree_level": "Masters",
+      "field": "Computer Science",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 3300,
+      "currency": "EUR",
+      "application_deadline": "2027-07-10",
+      "intakes": [
+        "Fall 2027",
+        "Spring 2027"
+      ],
+      "application_fee": 60,
+      "application_portal": "https://rekrutacja.agh.edu.pl/en/",
+      "official_program_url": "https://www.agh.edu.pl/en/education/masters/",
+      "official_requirements_url": "https://www.agh.edu.pl/en/admissions/",
+      "data_quality": "verified",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science or related technical field",
+          "value": "Computer Science, Informatics, Information Technology, Computer Engineering, Electronics",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum GPA 2.5 / 4.0 equivalent",
+          "value": "2.5 / 4.0",
+          "numeric_value": 2.5,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "5.5",
+          "numeric_value": 5.5,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "72",
+          "numeric_value": 72,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "NAWA Banach Scholarship",
+          "coverage": "partial",
+          "amount_per_year": 5000,
+          "currency": "EUR",
+          "eligibility": "Master's candidates from developing countries",
+          "min_cgpa": 3.0,
+          "deadline": "2027-03-31",
+          "requires_separate_application": true,
+          "url": "https://nawa.gov.pl/en/"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.agh.edu.pl/en/education/masters/",
+          "source_type": "official_program_page",
+          "title": "AGH University of Krakow — MSc Computer Science",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.agh.edu.pl/en/admissions/",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://nawa.gov.pl/en/",
+          "source_type": "scholarship_page",
+          "title": "NAWA Banach Scholarship",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "tudelft-ms-cs",
+      "university_id": "tudelft",
+      "name": "MSc Computer Science",
+      "degree_level": "Masters",
+      "field": "Computer Science",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 22400,
+      "currency": "EUR",
+      "application_deadline": "2026-12-01",
+      "intakes": [
+        "Fall 2027"
+      ],
+      "application_fee": 100,
+      "application_portal": "https://www.tudelft.nl/en/education/admission-and-application",
+      "official_program_url": "https://www.tudelft.nl/en/education/programmes/masters/cs/msc-computer-science",
+      "official_requirements_url": "https://www.tudelft.nl/en/education/admission-and-application/masters",
+      "data_quality": "verified",
+      "verification_note": "Non-EU tuition is set annually; figures are indicative.",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree from a research university",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science or closely related",
+          "value": "Computer Science, Computer Engineering, Software Engineering",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum GPA 3.2 / 4.0 equivalent (top 10–15% of cohort)",
+          "value": "3.2 / 4.0",
+          "numeric_value": 3.2,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "7.0",
+          "numeric_value": 7.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "100",
+          "numeric_value": 100,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "gre",
+          "label": "GRE Quantitative 160+ (recommended for non-EU applicants)",
+          "value": "Quantitative 160",
+          "numeric_value": 160,
+          "priority": "preferred",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "TU Delft Excellence Scholarship",
+          "coverage": "full",
+          "amount_per_year": 25000,
+          "currency": "EUR",
+          "eligibility": "Non-EU students admitted to a master's programme with excellent academic results",
+          "min_cgpa": 3.7,
+          "deadline": "2026-12-01",
+          "requires_separate_application": true,
+          "url": "https://www.tudelft.nl/en/education/practical-matters/scholarships-and-loans"
+        },
+        {
+          "name": "Holland Scholarship",
+          "coverage": "partial",
+          "amount_per_year": 5000,
+          "currency": "EUR",
+          "eligibility": "Non-EEA students enrolling for the first time in the Netherlands",
+          "min_cgpa": 3.2,
+          "deadline": "2027-02-01",
+          "requires_separate_application": true,
+          "url": "https://www.nuffic.nl/en/scholarships/holland-scholarship"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.tudelft.nl/en/education/programmes/masters/cs/msc-computer-science",
+          "source_type": "official_program_page",
+          "title": "Delft University of Technology — MSc Computer Science",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.tudelft.nl/en/education/admission-and-application/masters",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.tudelft.nl/en/education/practical-matters/scholarships-and-loans",
+          "source_type": "scholarship_page",
+          "title": "TU Delft Excellence Scholarship",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.nuffic.nl/en/scholarships/holland-scholarship",
+          "source_type": "scholarship_page",
+          "title": "Holland Scholarship",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "utwente-ms-cs",
+      "university_id": "utwente",
+      "name": "MSc Computer Science",
+      "degree_level": "Masters",
+      "field": "Computer Science",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 18500,
+      "currency": "EUR",
+      "application_deadline": "2027-02-01",
+      "intakes": [
+        "Fall 2027"
+      ],
+      "application_fee": 100,
+      "application_portal": "https://www.utwente.nl/en/education/application/",
+      "official_program_url": "https://www.utwente.nl/en/education/master/programmes/computer-science/",
+      "official_requirements_url": "https://www.utwente.nl/en/education/application/admission/",
+      "data_quality": "verified",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science or related",
+          "value": "Computer Science, Computer Engineering, Software Engineering, Information Technology",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum GPA 3.0 / 4.0 equivalent",
+          "value": "3.0 / 4.0",
+          "numeric_value": 3.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "6.5",
+          "numeric_value": 6.5,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "90",
+          "numeric_value": 90,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "Twente Scholarship (Kipaji / UT)",
+          "coverage": "partial",
+          "amount_per_year": 12000,
+          "currency": "EUR",
+          "eligibility": "Talented non-EU students admitted to a master's programme",
+          "min_cgpa": 3.4,
+          "deadline": "2027-02-01",
+          "requires_separate_application": true,
+          "url": "https://www.utwente.nl/en/education/practical-matters/scholarships/"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.utwente.nl/en/education/master/programmes/computer-science/",
+          "source_type": "official_program_page",
+          "title": "University of Twente — MSc Computer Science",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.utwente.nl/en/education/application/admission/",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.utwente.nl/en/education/practical-matters/scholarships/",
+          "source_type": "scholarship_page",
+          "title": "Twente Scholarship (Kipaji / UT)",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "kth-ms-cs",
+      "university_id": "kth",
+      "name": "MSc Computer Science",
+      "degree_level": "Masters",
+      "field": "Computer Science",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 13500,
+      "currency": "EUR",
+      "application_deadline": "2027-01-15",
+      "intakes": [
+        "Autumn 2027"
+      ],
+      "application_fee": 100,
+      "application_portal": "https://www.universityadmissions.se/",
+      "official_program_url": "https://www.kth.se/en/studies/master/computer-science",
+      "official_requirements_url": "https://www.kth.se/en/studies/master/admission",
+      "data_quality": "verified",
+      "verification_note": "Tuition is charged in SEK; EUR figure is an indicative conversion.",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science or related",
+          "value": "Computer Science, Computer Engineering, Software Engineering, Informatics",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum GPA 3.0 / 4.0 equivalent",
+          "value": "3.0 / 4.0",
+          "numeric_value": 3.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "6.5",
+          "numeric_value": 6.5,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "90",
+          "numeric_value": 90,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "KTH Scholarship",
+          "coverage": "full",
+          "amount_per_year": 13500,
+          "currency": "EUR",
+          "eligibility": "Fee-paying master's students with excellent academic results and demonstrated drive",
+          "min_cgpa": 3.5,
+          "deadline": "2027-01-15",
+          "requires_separate_application": true,
+          "url": "https://www.kth.se/en/studies/master/scholarships"
+        },
+        {
+          "name": "Swedish Institute Scholarship (SISGP)",
+          "coverage": "full",
+          "amount_per_year": 14000,
+          "currency": "EUR",
+          "eligibility": "Students from selected countries who demonstrate leadership potential",
+          "min_cgpa": 3.3,
+          "deadline": "2027-02-10",
+          "requires_separate_application": true,
+          "url": "https://si.se/en/apply/scholarships/"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.kth.se/en/studies/master/computer-science",
+          "source_type": "official_program_page",
+          "title": "KTH Royal Institute of Technology — MSc Computer Science",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.kth.se/en/studies/master/admission",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.kth.se/en/studies/master/scholarships",
+          "source_type": "scholarship_page",
+          "title": "KTH Scholarship",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://si.se/en/apply/scholarships/",
+          "source_type": "scholarship_page",
+          "title": "Swedish Institute Scholarship (SISGP)",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "kth-phd-cs",
+      "university_id": "kth",
+      "name": "PhD in Computer Science",
+      "degree_level": "Doctoral",
+      "field": "Computer Science",
+      "duration_years": 4,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 0,
+      "currency": "EUR",
+      "application_deadline": "2027-03-15",
+      "intakes": [
+        "Autumn 2027",
+        "Spring 2027"
+      ],
+      "application_fee": 0,
+      "application_portal": "https://www.kth.se/en/om/work-at-kth/doctoral-studies",
+      "official_program_url": "https://www.kth.se/en/studies/phd/computer-science",
+      "official_requirements_url": "https://www.kth.se/en/studies/phd/admission",
+      "data_quality": "verified",
+      "verification_note": "Doctoral students are employed by the university and receive a salary; no tuition fee.",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Master's degree (240 ECTS total)",
+          "value": "Masters",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science or related",
+          "value": "Computer Science, Computer Engineering, Mathematics, Data Science, Informatics",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Strong academic record (≈3.3 on a 4.0 scale)",
+          "value": "3.3 / 4.0",
+          "numeric_value": 3.3,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "6.5",
+          "numeric_value": 6.5,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "90",
+          "numeric_value": 90,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "research_experience",
+          "label": "Research experience or thesis work is strongly weighted",
+          "value": null,
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "KTH Doctoral Employment (salaried position)",
+          "coverage": "full",
+          "amount_per_year": 36000,
+          "currency": "EUR",
+          "eligibility": "All admitted doctoral students are employed with a monthly salary",
+          "min_cgpa": 3.3,
+          "deadline": "2027-03-15",
+          "requires_separate_application": false,
+          "url": "https://www.kth.se/en/om/work-at-kth/doctoral-studies"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.kth.se/en/studies/phd/computer-science",
+          "source_type": "official_program_page",
+          "title": "KTH Royal Institute of Technology — PhD in Computer Science",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.kth.se/en/studies/phd/admission",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.kth.se/en/om/work-at-kth/doctoral-studies",
+          "source_type": "scholarship_page",
+          "title": "KTH Doctoral Employment (salaried position)",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "lund-ms-ai",
+      "university_id": "lund",
+      "name": "MSc Artificial Intelligence",
+      "degree_level": "Masters",
+      "field": "Artificial Intelligence",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 13000,
+      "currency": "EUR",
+      "application_deadline": "2027-01-15",
+      "intakes": [
+        "Autumn 2027"
+      ],
+      "application_fee": 100,
+      "application_portal": "https://www.universityadmissions.se/",
+      "official_program_url": "https://www.lunduniversity.lu.se/lubas/i-uoh-lu-TAIMA",
+      "official_requirements_url": "https://www.lunduniversity.lu.se/admissions",
+      "data_quality": "verified",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science, Mathematics, Engineering or related",
+          "value": "Computer Science, Mathematics, Engineering, Data Science, Informatics",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum GPA 3.0 / 4.0 equivalent",
+          "value": "3.0 / 4.0",
+          "numeric_value": 3.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "6.5",
+          "numeric_value": 6.5,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "90",
+          "numeric_value": 90,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "Lund University Global Scholarship",
+          "coverage": "partial",
+          "amount_per_year": 11000,
+          "currency": "EUR",
+          "eligibility": "Fee-paying international students with excellent academic results",
+          "min_cgpa": 3.4,
+          "deadline": "2027-01-15",
+          "requires_separate_application": true,
+          "url": "https://www.lunduniversity.lu.se/admissions/scholarships"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.lunduniversity.lu.se/lubas/i-uoh-lu-TAIMA",
+          "source_type": "official_program_page",
+          "title": "Lund University — MSc Artificial Intelligence",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.lunduniversity.lu.se/admissions",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.lunduniversity.lu.se/admissions/scholarships",
+          "source_type": "scholarship_page",
+          "title": "Lund University Global Scholarship",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "aalto-ms-cs",
+      "university_id": "aalto",
+      "name": "MSc Computer Science",
+      "degree_level": "Masters",
+      "field": "Computer Science",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 15000,
+      "currency": "EUR",
+      "application_deadline": "2027-01-02",
+      "intakes": [
+        "Autumn 2027"
+      ],
+      "application_fee": 100,
+      "application_portal": "https://www.aalto.fi/en/study-at-aalto/apply",
+      "official_program_url": "https://www.aalto.fi/en/study-options/masters-programme-in-computer-science",
+      "official_requirements_url": "https://www.aalto.fi/en/study-at-aalto/admission-requirements",
+      "data_quality": "verified",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science or related",
+          "value": "Computer Science, Computer Engineering, Software Engineering, Informatics",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum GPA 3.0 / 4.0 equivalent",
+          "value": "3.0 / 4.0",
+          "numeric_value": 3.0,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "6.5",
+          "numeric_value": 6.5,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "92",
+          "numeric_value": 92,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "Aalto University Scholarship",
+          "coverage": "full",
+          "amount_per_year": 15000,
+          "currency": "EUR",
+          "eligibility": "Tuition-fee waivers of 50–100% for admitted non-EU students",
+          "min_cgpa": 3.4,
+          "deadline": "2027-01-02",
+          "requires_separate_application": false,
+          "url": "https://www.aalto.fi/en/study-at-aalto/tuition-fees-and-scholarships"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.aalto.fi/en/study-options/masters-programme-in-computer-science",
+          "source_type": "official_program_page",
+          "title": "Aalto University — MSc Computer Science",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.aalto.fi/en/study-at-aalto/admission-requirements",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.aalto.fi/en/study-at-aalto/tuition-fees-and-scholarships",
+          "source_type": "scholarship_page",
+          "title": "Aalto University Scholarship",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "utu-ms-ai",
+      "university_id": "utu",
+      "name": "MSc Artificial Intelligence",
+      "degree_level": "Masters",
+      "field": "Artificial Intelligence",
+      "duration_years": 2,
+      "study_mode": "On-campus",
+      "language_of_instruction": "English",
+      "annual_tuition": 12000,
+      "currency": "EUR",
+      "application_deadline": "2027-01-31",
+      "intakes": [
+        "Autumn 2027"
+      ],
+      "application_fee": 100,
+      "application_portal": "https://www.utu.fi/en/study-at-utu/apply",
+      "official_program_url": "https://www.utu.fi/en/study-at-utu/masters-degree-programmes",
+      "official_requirements_url": "https://www.utu.fi/en/study-at-utu/admissions",
+      "data_quality": "needs_verification",
+      "requirements": [
+        {
+          "kind": "required_degree",
+          "label": "Bachelor's degree",
+          "value": "Bachelors",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "required_field",
+          "label": "Computer Science, Mathematics or related",
+          "value": "Computer Science, Mathematics, Statistics, Engineering, Data Science",
+          "numeric_value": null,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "min_cgpa",
+          "label": "Minimum GPA 2.8 / 4.0 equivalent",
+          "value": "2.8 / 4.0",
+          "numeric_value": 2.8,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "ielts",
+          "label": "IELTS Academic",
+          "value": "6.5",
+          "numeric_value": 6.5,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        },
+        {
+          "kind": "toefl",
+          "label": "TOEFL iBT",
+          "value": "90",
+          "numeric_value": 90,
+          "priority": "mandatory",
+          "verified": true,
+          "note": null
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "University of Turku Scholarship",
+          "coverage": "full",
+          "amount_per_year": 12000,
+          "currency": "EUR",
+          "eligibility": "Tuition fee waivers for admitted non-EU students",
+          "min_cgpa": 3.2,
+          "deadline": "2027-01-31",
+          "requires_separate_application": false,
+          "url": "https://www.utu.fi/en/study-at-utu/tuition-fees-and-scholarships"
+        }
+      ],
+      "last_verified": "2026-11-20",
+      "source_type": "official",
+      "sources": [
+        {
+          "url": "https://www.utu.fi/en/study-at-utu/masters-degree-programmes",
+          "source_type": "official_program_page",
+          "title": "University of Turku — MSc Artificial Intelligence",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.utu.fi/en/study-at-utu/admissions",
+          "source_type": "official_admission_page",
+          "title": "Admission requirements",
+          "last_verified": "2026-11-20"
+        },
+        {
+          "url": "https://www.utu.fi/en/study-at-utu/tuition-fees-and-scholarships",
+          "source_type": "scholarship_page",
+          "title": "University of Turku Scholarship",
+          "last_verified": "2026-11-20"
+        }
+      ]
+    }
+  ]
+}

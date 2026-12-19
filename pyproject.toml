@@ -1,0 +1,16 @@
+[project]
+name = "studypath"
+version = "1.0.0"
+description = "StudyPath — agentic study-abroad platform (LangGraph + MCP + A2A + FastAPI + Streamlit)"
+requires-python = ">=3.11"
+readme = "README.md"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
