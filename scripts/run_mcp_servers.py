@@ -21,11 +21,13 @@ if str(ROOT) not in sys.path:
 
 AGENT1_PORT = 8101
 AGENT2_PORT = 8102
-
+RESEARCH_PORT = 8103
 
 def _serve(agent: str, port: int) -> None:
     if agent == "agent1":
         from app.mcp_server.server import build_server
+    elif agent == "research":
+        from app.mcp_server.research_tools import build_server
     else:
         from app.mcp_server.server2 import build_server
 
@@ -37,12 +39,14 @@ def main() -> None:
     procs = [
         mp.Process(target=_serve, args=("agent1", AGENT1_PORT), daemon=False),
         mp.Process(target=_serve, args=("agent2", AGENT2_PORT), daemon=False),
+        mp.Process(target=_serve, args=("research", RESEARCH_PORT), daemon=False),
     ]
     for p in procs:
         p.start()
     print(f"MCP agent1 -> http://localhost:{AGENT1_PORT}/mcp")
     print(f"MCP agent2 -> http://localhost:{AGENT2_PORT}/mcp")
-    print("Ctrl+C to stop both.")
+    print(f"MCP research -> http://localhost:{RESEARCH_PORT}/mcp")
+    print("Ctrl+C to stop all.")
     try:
         for p in procs:
             p.join()

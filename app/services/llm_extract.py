@@ -33,18 +33,26 @@ SCALARS = ("name", "field", "degree_level", "duration_years", "annual_tuition", 
 
 
 async def _extract(text: str) -> dict[str, Any] | None:
-    user = f"{SCHEMA_HINT}\n\nPAGE TEXT:\n{text[:20000]}"
-    data = await llm.complete_json(SYSTEM, user, max_tokens=1500)
+    user = f"{SCHEMA_HINT}\n\nPAGE TEXT:\n{text[:45000]}"
+    data = await llm.complete_json(SYSTEM, user, max_tokens=3000)
     return data if isinstance(data, dict) else None
 
 
 def discover_program_llm(url: str, *, name: str | None = None, university_id: str | None = None,
-                         country: str | None = None) -> dict[str, Any]:
-    """Fetch page, run regex extraction, then improve it with the LLM. Never raises."""
+                         country: str | None = None,
+                         extra_urls: list[str] | None = None) -> dict[str, Any]:
+    """Fetch page(s), run regex extraction, then improve it with the LLM. Never raises."""
     try:
         text, method = discovery_svc.fetch_text(url)
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": f"fetch_failed: {type(exc).__name__}: {exc}", "url": url}
+
+    for extra in extra_urls or []:
+        try:
+            more, _ = discovery_svc.fetch_text(extra)
+            text += f"\n\n=== ADDITIONAL OFFICIAL PAGE: {extra} ===\n\n{more}"
+        except Exception:  # noqa: BLE001
+            pass
 
     record = discovery_svc.extract_program_record(
         text, url, name=name, university_id=university_id, country=country)

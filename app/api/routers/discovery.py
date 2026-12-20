@@ -19,6 +19,7 @@ class DiscoverIn(BaseModel):
     university_id: str | None = None
     name: str | None = None
     country: str | None = None
+    extra_urls: list[str] | None = None
 
 
 class SaveIn(BaseModel):
@@ -36,11 +37,11 @@ class VerifyIn(BaseModel):
 @router.post("/discover")
 def discover(payload: DiscoverIn, user: User = Depends(current_user)) -> dict[str, Any]:
     result = discover_program_llm(payload.url, name=payload.name,
-                                  university_id=payload.university_id, country=payload.country)
+                                  university_id=payload.university_id, country=payload.country,
+                                  extra_urls=payload.extra_urls)
     if not result.get("ok"):
         raise HTTPException(422, result.get("error", "discovery failed"))
     return result
-
 
 @router.post("/save")
 def save(payload: SaveIn, user: User = Depends(current_user)) -> dict[str, Any]:
