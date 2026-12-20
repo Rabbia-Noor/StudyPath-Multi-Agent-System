@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 import time
 from typing import Any
 
@@ -16,6 +17,11 @@ SYSTEM = (
     " specific group of applicants must use kind other and say the group in the label."
     " For field use the plain subject area (for example Computer Science, Data Science, Electrical Engineering),"
     " not a faculty name."
+    " application_deadline must be the date labelled as the application deadline, never the date"
+    " applications open or results are announced. annual_tuition must be a yearly tuition fee,"
+    " never an application fee or a small administrative fee."
+    " In timeline lists the date is written BEFORE its label, so '15 March Application deadline'"
+    " means the deadline is 15 March."
 )
 
 SCHEMA_HINT = """Keys:
@@ -30,6 +36,11 @@ scholarships: list of {name, coverage (full/partial/tuition_waiver/stipend), amo
 
 SCALARS = ("name", "field", "degree_level", "duration_years", "annual_tuition", "currency",
            "application_deadline", "language_of_instruction")
+
+_MONTHS = ("January|February|March|April|May|June|July|August|September|October|November|December")
+# timeline pages write the date BEFORE its label: "15 March Application deadline"
+_DEADLINE_BEFORE_LABEL = re.compile(
+    rf"(\d{{1,2}}\s+(?:{_MONTHS})(?:\s+20\d{{2}})?)\s*[:\-]?\s*application\s+deadline", re.I)
 
 
 async def _extract(text: str) -> dict[str, Any] | None:
@@ -47,10 +58,12 @@ def discover_program_llm(url: str, *, name: str | None = None, university_id: st
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": f"fetch_failed: {type(exc).__name__}: {exc}", "url": url}
 
+    llm_text = text[:22000]
     for extra in extra_urls or []:
         try:
             more, _ = discovery_svc.fetch_text(extra)
             text += f"\n\n=== ADDITIONAL OFFICIAL PAGE: {extra} ===\n\n{more}"
+            llm_text += f"\n\n=== ADDITIONAL OFFICIAL PAGE: {extra} ===\n\n{more[:4000]}"
         except Exception:  # noqa: BLE001
             pass
 
@@ -61,13 +74,17 @@ def discover_program_llm(url: str, *, name: str | None = None, university_id: st
     if llm.available:
         data = None
         for attempt in range(3):
-            data = asyncio.run(_extract(text))
+            data = asyncio.run(_extract(llm_text))
             if data:
                 break
             time.sleep(3 * (attempt + 1))
 
         if data:
             llm_used = True
+            # regex values are guesses: if the LLM did not find them, do not keep them
+            for key in ("annual_tuition", "application_deadline", "duration_years"):
+                if data.get(key) is None:
+                    record[key] = None
             for key in SCALARS:
                 if data.get(key) is not None and not (key == "name" and name):
                     record[key] = data[key]
@@ -84,6 +101,11 @@ def discover_program_llm(url: str, *, name: str | None = None, university_id: st
                 record["scholarships"] = [s for s in data["scholarships"]
                                           if isinstance(s, dict) and s.get("name")]
             record["source_type"] = "web_extraction_llm"
+
+    # an explicit "<date> Application deadline" timeline entry beats the model's guess
+    m = _DEADLINE_BEFORE_LABEL.search(text)
+    if m:
+        record["application_deadline"] = m.group(1).strip()
 
     found = [f for f in ("name", "field", "degree_level", "annual_tuition",
                          "application_deadline", "intakes", "requirements", "scholarships")
