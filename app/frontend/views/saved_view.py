@@ -1,4 +1,4 @@
-"""Saved universities — shortlist management and application-plan launcher."""
+﻿"""Saved universities — shortlist management and application-plan launcher."""
 from __future__ import annotations
 
 import streamlit as st
@@ -9,7 +9,7 @@ from app.frontend.components import ui
 
 def render(api: Api) -> None:
     ui.page_header("Saved universities",
-                   "Your shortlist. Generating an application plan here starts Agent 2 for that "
+                   "Your shortlist. Generating an application plan here creates an application plan for that "
                    "programme only — nothing runs automatically.",
                    "Shortlist")
 
@@ -88,3 +88,4 @@ def render(api: Api) -> None:
                     for r in detail.get("requirements", [])
                 ]), unsafe_allow_html=True)
             st.markdown("<hr>", unsafe_allow_html=True)
+
