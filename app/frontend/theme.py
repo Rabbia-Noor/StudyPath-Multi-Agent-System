@@ -240,6 +240,28 @@ h1, h2, h3, h4 {{ color: var(--sp-ink); letter-spacing: -.022em; }}
   border: none; color: #fff; box-shadow: 0 8px 20px -10px rgba(75,114,115,.85);
 }}
 .stButton > button[kind="primary"]:hover {{ filter: brightness(1.08); color: #fff; }}
+/* Form submit buttons render as kind="primaryFormSubmit" -- a different class
+   from .stButton > button, so they kept Streamlit's default colour. */
+button[kind="primaryFormSubmit"], button[kind="secondaryFormSubmit"],
+[data-testid="stBaseButton-primaryFormSubmit"], [data-testid="stBaseButton-secondaryFormSubmit"] {{
+  border-radius: 10px; font-weight: 640; font-size: .88rem; border: none;
+  transition: all .12s; box-shadow: 0 8px 20px -10px rgba(75,114,115,.85);
+}}
+button[kind="primaryFormSubmit"], [data-testid="stBaseButton-primaryFormSubmit"] {{
+  background: linear-gradient(135deg, var(--sp-brand), var(--sp-brand-2)) !important;
+  color: #fff !important;
+}}
+button[kind="primaryFormSubmit"]:hover, [data-testid="stBaseButton-primaryFormSubmit"]:hover {{
+  filter: brightness(1.08); color: #fff !important;
+}}
+button[kind="secondaryFormSubmit"], [data-testid="stBaseButton-secondaryFormSubmit"] {{
+  background: #fff !important; color: var(--sp-ink) !important; border: 1px solid var(--sp-line) !important;
+  box-shadow: 0 1px 2px rgba(4,20,32,.04);
+}}
+button[kind="secondaryFormSubmit"]:hover, [data-testid="stBaseButton-secondaryFormSubmit"]:hover {{
+  border-color: var(--sp-sage) !important; color: var(--sp-brand) !important; background: #f6faf9 !important;
+}}
+button:focus-visible, [role="tab"]:focus-visible {{ outline: 2px solid var(--sp-sage); outline-offset: 2px; }}
 .stDownloadButton > button {{ border-radius: 10px; font-size: .84rem; }}
 [data-testid="stForm"] {{
   background: var(--sp-surface); border: 1px solid var(--sp-line);
@@ -259,6 +281,15 @@ h1, h2, h3, h4 {{ color: var(--sp-ink); letter-spacing: -.022em; }}
 [data-testid="stExpander"] summary {{ font-weight: 620; font-size: .9rem; padding: .75rem 1rem; }}
 [data-testid="stTabs"] button {{ font-weight: 620; font-size: .87rem; }}
 [data-testid="stTabs"] [aria-selected="true"] {{ color: var(--sp-brand) !important; }}
+/* BaseWeb draws the active-tab underline with a highlight bar (and older builds
+   with a border on the button). Both must be branded or the accent falls back
+   to the framework default. */
+[data-testid="stTabs"] [data-baseweb="tab-highlight"],
+[data-baseweb="tab-highlight"] {{ background: var(--sp-brand) !important; background-color: var(--sp-brand) !important; }}
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] {{ border-bottom-color: var(--sp-brand) !important; }}
+[data-testid="stTabs"] [data-baseweb="tab-list"] {{ gap: .2rem; }}
+[data-testid="stTabs"] [data-baseweb="tab"] {{ color: var(--sp-muted); }}
+[data-testid="stTabs"] [data-baseweb="tab"]:hover {{ color: var(--sp-ink); }}
 .stAlert {{ border-radius: 11px; font-size: .86rem; }}
 hr {{ border-color: var(--sp-line); margin: 1.1rem 0; }}
 ::-webkit-scrollbar {{ width: 9px; height: 9px; }}
