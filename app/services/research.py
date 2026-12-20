@@ -72,3 +72,19 @@ def save_discovered_program(record: dict[str, Any], university_name: str | None 
                 title=name, last_verified=prog.last_verified,
             ))
     return {"ok": True, "program_id": pid, "data_quality": "needs_verification"}
+def verify_program(program_id: str, note: str | None = None) -> dict[str, Any]:
+    """Mark a programme and its requirements as human-verified."""
+    with session_scope() as db:
+        prog = db.get(Program, program_id)
+        if prog is None:
+            return {"ok": False, "error": "program_not_found"}
+        prog.data_quality = "verified"
+        prog.last_verified = date.today().isoformat()
+        if note:
+            prog.verification_note = note
+        rows = db.execute(
+            select(ProgramRequirement).where(ProgramRequirement.program_id == program_id)
+        ).scalars().all()
+        for r in rows:
+            r.verified = True
+    return {"ok": True, "program_id": program_id, "data_quality": "verified"}

@@ -19,6 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.a2a.server import build_a2a_router
 from app.api.routers import applications, auth, research
+from app.api.routers import discovery as discovery_router
 from app.config import settings
 from app.db.base import init_db
 from app.services.catalog import ensure_seeded
@@ -56,7 +57,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.profile_router)
     app.include_router(research.router)
     app.include_router(applications.router)
-
+    app.include_router(discovery_router.router)
     # A2A surface, served from the same process
     a2a_app = build_a2a_router()
     app.mount("/a2a", a2a_app)
