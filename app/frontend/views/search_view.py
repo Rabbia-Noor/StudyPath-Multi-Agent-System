@@ -1,8 +1,9 @@
-"""Find Universities — the Agent 1 entry point with optional custom instructions."""
+"""Find Universities — the search page: profile summary, optional instructions, filters."""
 from __future__ import annotations
 
 import streamlit as st
 
+from app.frontend import session
 from app.frontend.api_client import Api, ApiError
 from app.frontend.components import ui
 
@@ -25,9 +26,10 @@ SAMPLES = {
 
 
 def render(api: Api) -> None:
-    ui.page_header("Find universities", "Agent 1 researches programmes, checks your eligibility "
-                                        "against published requirements and ranks the results.",
-                   "Agent 1 · Research & matching")
+    ui.page_header("Find universities",
+                   "StudyPath searches the programme catalog, checks your eligibility against each "
+                   "one's published requirements and ranks the results.",
+                   "Programme matching")
 
     try:
         bundle = api.get_profile()
@@ -36,9 +38,11 @@ def render(api: Api) -> None:
         st.error(exc.message)
         return
 
-    profile = bundle.get("profile") or {}
-    prefs = bundle.get("preferences") or {}
-    completion = bundle.get("completion") or {}
+    # the profile bundle is authoritative for this page; the shared session copy
+    # is kept in sync by `session.apply_profile_bundle` on every save
+    profile = bundle.get("profile") or session.profile()
+    prefs = bundle.get("preferences") or session.preferences()
+    completion = bundle.get("completion") or session.completion()
 
     # ---- guard: minimal profile
     if not profile.get("cgpa") or not profile.get("major"):
@@ -55,8 +59,8 @@ def render(api: Api) -> None:
             st.rerun()
         st.write("")
 
-    # ---- what the agents know
-    st.markdown('<div class="sp-h2">What the agents will use</div>', unsafe_allow_html=True)
+    # ---- what the search will use
+    st.markdown('<div class="sp-h2">What your search will use</div>', unsafe_allow_html=True)
     c1, c2, c3 = st.columns(3)
     with c1:
         ui.card(
@@ -155,7 +159,7 @@ def render(api: Api) -> None:
             "include_not_eligible": include_not_eligible,
             "limit": limit,
         }
-        with st.spinner("Agent 1 is researching programmes and checking your eligibility…"):
+        with st.spinner("Searching programmes and checking your eligibility…"):
             try:
                 result = api.search(payload)
                 st.session_state["last_search"] = result

@@ -60,6 +60,17 @@ class Api:
     def me(self) -> dict[str, Any]:
         return self._request("GET", "/api/auth/me")
 
+    def account(self) -> dict[str, Any]:
+        """Account + saved profile + preferences + completion in one call."""
+        return self._request("GET", "/api/auth/account")
+
+    def update_account(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return self._request("PATCH", "/api/auth/me", json=payload)
+
+    def change_password(self, current_password: str, new_password: str) -> None:
+        self._request("POST", "/api/auth/password",
+                      json={"current_password": current_password, "new_password": new_password})
+
     # ------------------------------------------------------------------ profile
     def get_profile(self) -> dict[str, Any]:
         return self._request("GET", "/api/profile")

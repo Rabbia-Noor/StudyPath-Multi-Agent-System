@@ -39,14 +39,34 @@ class PasswordChangeIn(BaseModel):
 
 
 class AccountUpdateIn(BaseModel):
+    """Partial edit of the account itself. Only supplied fields are applied."""
+
     full_name: str | None = Field(default=None, min_length=2, max_length=160)
     email: EmailStr | None = None
+    phone: str | None = Field(default=None, max_length=40)
+    country: str | None = Field(default=None, max_length=80)
+    date_of_birth: str | None = Field(default=None, max_length=20)
+    preferred_language: str | None = Field(default=None, max_length=40)
+
+    @field_validator("date_of_birth")
+    @classmethod
+    def _dob_iso_or_none(cls, v: str | None) -> str | None:
+        if v in (None, ""):
+            return None
+        try:
+            datetime.strptime(v, "%Y-%m-%d")
+        except ValueError as exc:
+            raise ValueError("date_of_birth must be an ISO date (YYYY-MM-DD)") from exc
+        return v
 
 
 class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: "UserOut"
+    #: everything StudyPath already knows about this student, so the first screen
+    #: after sign-in needs no extra round-trips (see `users.build_account`).
+    account: "AccountOut | None" = None
 
 
 class UserOut(BaseModel):
@@ -56,10 +76,32 @@ class UserOut(BaseModel):
     email: str
     role: str
     created_at: datetime
+    phone: str | None = None
+    country: str | None = None
+    date_of_birth: str | None = None
+    preferred_language: str | None = None
+    updated_at: datetime | None = None
+
+
+class AccountOut(BaseModel):
+    """One object with the account, the academic profile, preferences and the
+    completion score. Returned by login/register and `/api/auth/me`."""
+
+    user: UserOut
+    profile: ProfileOut | None = None
+    preferences: PreferenceOut | None = None
+    completion: CompletionOut | None = None
 
 
 # --------------------------------------------------------------------------- profile
 class ProfileIn(BaseModel):
+    """Partial update: only the fields present in the request body are applied.
+
+    The profile page saves one tab at a time, so an "academic" save must not
+    blank out IELTS scores or custom instructions that were filled in earlier.
+    Clearing a field is still possible -- send it explicitly as ``null``.
+    """
+
     degree: str | None = None
     major: str | None = None
     university_name: str | None = None
@@ -85,6 +127,12 @@ class ProfileIn(BaseModel):
 
 
 class PreferenceIn(BaseModel):
+    """Partial update, same rule as :class:`ProfileIn`.
+
+    ``preferred_countries`` and ``needs_funding`` keep their earlier values
+    unless the request body actually mentions them.
+    """
+
     desired_degree: str | None = "Masters"
     desired_field: str | None = None
     preferred_countries: list[str] = Field(default_factory=list)

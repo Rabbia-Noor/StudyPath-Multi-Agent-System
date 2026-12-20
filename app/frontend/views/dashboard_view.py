@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import streamlit as st
 
+from app.frontend import session
 from app.frontend.api_client import Api, ApiError
 from app.frontend.components import charts, ui
 
@@ -58,7 +59,9 @@ def render(api: Api) -> None:
         st.error(exc.message)
         return
 
-    user = data["user"]
+    # prefer the session copy (already refreshed from the database this render);
+    # fall back to the dashboard payload if the session has not been hydrated
+    user = session.user() or data["user"]
     completion = data["completion"]
     pct = int(completion.get("percent") or 0)
     stats = data.get("stats") or {}
