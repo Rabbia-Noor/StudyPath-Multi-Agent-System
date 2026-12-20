@@ -90,7 +90,7 @@ def _academic_component(student: dict, program: dict, elig: dict) -> tuple[float
             elif c["status"] == "unknown":
                 margin_points.append(0.5)
     base = sum(margin_points) / len(margin_points) if margin_points else 0.6
-    if elig["eligibility"] == "potentially_eligible":
+    if elig["eligibility"] in ("potentially_eligible", "unknown"):
         base = min(base, 0.6)
     return round(base, 3), ("; ".join(notes) if notes else "Based on published academic requirements")
 
@@ -193,21 +193,13 @@ def _scholarship_component(prefs: dict, program: dict, elig_sc: list[dict]) -> t
 
 
 def _language_component(student: dict, elig: dict) -> tuple[float, str]:
-    lang_checks = [c for c in elig["checks"] if c["kind"] in ("ielts", "toefl") and c["required"]]
-    if not lang_checks:
+    grp = next((c for c in elig["checks"] if c["kind"] == "english" and c["required"]), None)
+    if not grp:
         return 0.8, "No English requirement published for this programme"
-    c = lang_checks[0]
-    if c["status"] == "pass":
-        try:
-            student_score = float(c["student_value"])
-            req_score = float(c["required_value"])
-            margin = (student_score - req_score) / 1.0
-            return round(min(1.0, 0.72 + 0.28 * max(0.0, margin)), 3), (
-                f"{c['kind'].upper()} {student_score} meets the {req_score} requirement")
-        except (TypeError, ValueError):
-            return 0.85, "English requirement met"
-    if c["status"] == "fail":
-        return 0.0, f"{c['kind'].upper()} score below the published requirement"
+    if grp["status"] == "pass":
+        return 0.9, f"English requirement met ({grp.get('student_value') or 'accepted test'})"
+    if grp["status"] == "fail":
+        return 0.0, "English score below the published requirement"
     return 0.45, "English requirement still needs confirmation"
 
 
@@ -215,7 +207,7 @@ def classify_bucket(eligibility: str, academic_pts: float, score: float) -> str:
     """ambitious (reach) / target (match) / safer (likely) / excluded."""
     if eligibility == "not_eligible":
         return "excluded"
-    if eligibility == "potentially_eligible":
+    if eligibility in ("potentially_eligible", "unknown"):
         return "ambitious"
     if academic_pts >= 0.8 and score >= 70:
         return "safer"
@@ -279,6 +271,9 @@ def build_reasons(program: dict, elig: dict, scoring: dict, prefs: dict,
         reasons.append(f"Eligible: all {elig['mandatory_count']} published mandatory requirements are met.")
     elif elig["eligibility"] == "potentially_eligible":
         reasons.append("Potentially eligible — confirmation needed on: " + "; ".join(elig["missing_info"]) + ".")
+    elif elig["eligibility"] == "unknown":
+        reasons.append("Unknown — not enough information to decide. Missing: "
+                       + "; ".join(elig["missing_info"] or ["no published requirements"]) + ".")
     else:
         reasons.append("Not eligible: " + "; ".join(elig["failed"]) + ".")
 

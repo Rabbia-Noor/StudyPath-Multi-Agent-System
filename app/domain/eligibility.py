@@ -6,8 +6,9 @@ Output: eligibility verdict + per-requirement check rows + missing info list.
 Verdict semantics
 -----------------
 eligible              every known MANDATORY requirement is met
-potentially_eligible  at least one mandatory requirement is unknown/unverifiable
+potentially_eligible  some mandatory requirements pass, at least one is unknown/unverifiable
 not_eligible          at least one mandatory requirement is confirmed unmet
+unknown               nothing could be confirmed (no published requirements, or all unknown)
 
 Meeting minimum requirements is NOT a prediction of admission.
 """
@@ -269,10 +270,13 @@ def evaluate(student: dict[str, Any], program: dict[str, Any]) -> dict[str, Any]
 
     if fails:
         eligibility = "not_eligible"
+    elif not mandatory or not any(
+        c["status"] == PASS or (c["status"] == UNKNOWN and c.get("student_value"))
+        for c in mandatory
+    ):
+        eligibility = "unknown"
     elif unknowns:
         eligibility = "potentially_eligible"
-    elif not mandatory:
-        eligibility = "potentially_eligible"   # nothing published -> cannot confirm
     else:
         eligibility = "eligible"
 
@@ -300,6 +304,8 @@ def _summary(eligibility: str, failed: list[str], unknown: list[str]) -> str:
         return "All known mandatory requirements are met."
     if eligibility == "not_eligible":
         return "Not eligible: " + "; ".join(failed) + "."
+    if eligibility == "unknown":
+        return "Unknown — not enough published or profile information to decide."
     if unknown:
         return "Potentially eligible — needs confirmation: " + "; ".join(unknown) + "."
     return "Potentially eligible — requirements could not be fully verified."

@@ -73,6 +73,11 @@ def program_bundles(program_ids: list[str]) -> dict[str, Any]:
     return _ok(bundles=bundles, missing=missing, count=len(bundles))
 
 
+#: Sort order for eligibility verdicts (best first). `unknown` sits between
+#: potentially_eligible and not_eligible.
+ELIGIBILITY_RANK = {"eligible": 0, "potentially_eligible": 1, "unknown": 2, "not_eligible": 3}
+
+
 def score_programs(profile: dict[str, Any], preferences: dict[str, Any],
                    parsed_intent: dict[str, Any], program_ids: list[str]) -> dict[str, Any]:
     """Eligibility + affordability + ranking for a batch of programmes.
@@ -110,10 +115,8 @@ def score_programs(profile: dict[str, Any], preferences: dict[str, Any],
             "scholarship_matches": schol_matches,
         })
 
-    results.sort(key=lambda r: (
-        0 if r["eligibility"] == "eligible" else 1 if r["eligibility"] == "potentially_eligible" else 2,
-        -r["score"],
-    ))
+    # sort AFTER the loop: best eligibility first, then highest score
+    results.sort(key=lambda r: (ELIGIBILITY_RANK.get(r["eligibility"], 99), -r["score"]))
     return _ok(results=results, count=len(results))
 
 

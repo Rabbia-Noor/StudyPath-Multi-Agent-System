@@ -6,7 +6,7 @@ from typing import Any, Literal, TypedDict
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-Eligibility = Literal["eligible", "potentially_eligible", "not_eligible"]
+Eligibility = Literal["eligible", "potentially_eligible", "not_eligible", "unknown"]
 Bucket = Literal["ambitious", "target", "safer", "excluded"]
 ApplicationStatus = Literal[
     "shortlisted",
