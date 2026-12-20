@@ -21,12 +21,12 @@ def render(api: Api) -> None:
     ui.page_header("My recommendations",
                    "Ranked by a transparent scoring model. Mandatory eligibility is checked before "
                    "ranking — a high country score can never outweigh a failed requirement.",
-                   "Agent 1 · Results")
+                   "Results")
 
     result = _get_results(api)
     if not result:
         ui.empty_state("No recommendations yet",
-                       "Run a search from Find Universities and Agent 1 will populate this page.", "◎")
+                       "Run a search from Find Universities and your results will appear here.", "◎")
         if st.button("Find universities", type="primary"):
             st.query_params["page"] = "search"
             st.rerun()

@@ -147,10 +147,91 @@ def compare_programs(profile: dict[str, Any], preferences: dict[str, Any] | None
     return _ok(programs=rows, count=len(rows), summary=summary)
 
 
+def save_program(user_id: str, program_id: str, recommendation_id: str | None = None,
+                 bucket_at_save: str | None = None, note: str | None = None) -> dict[str, Any]:
+    """Save a programme to the student's shortlist (saving twice just updates the note)."""
+    from sqlalchemy import select
+
+    from app.db.base import session_scope
+    from app.db.models import SavedProgram, User
+
+    if catalog_svc.get_program(program_id) is None:
+        return _err("program_not_found", program_id=program_id)
+
+    with session_scope() as db:
+        if db.get(User, user_id) is None:
+            return _err("user_not_found", user_id=user_id)
+        row = db.execute(
+            select(SavedProgram).where(SavedProgram.user_id == user_id,
+                                       SavedProgram.program_id == program_id)
+        ).scalar_one_or_none()
+        if row is not None:
+            if note is not None:
+                row.note = note
+            return _ok(saved=True, already_saved=True, saved_id=row.id, program_id=program_id)
+        row = SavedProgram(user_id=user_id, program_id=program_id,
+                           recommendation_id=recommendation_id,
+                           bucket_at_save=bucket_at_save, note=note)
+        db.add(row)
+        db.flush()
+        return _ok(saved=True, already_saved=False, saved_id=row.id, program_id=program_id)
+
+
+def list_saved_programs(user_id: str) -> dict[str, Any]:
+    """List the student's saved programmes (newest first) with key programme details."""
+    from sqlalchemy import select
+
+    from app.db.base import session_scope
+    from app.db.models import SavedProgram
+
+    with session_scope() as db:
+        rows = db.execute(
+            select(SavedProgram).where(SavedProgram.user_id == user_id)
+            .order_by(SavedProgram.created_at.desc())
+        ).scalars().all()
+        saved = [{"id": r.id, "program_id": r.program_id, "bucket_at_save": r.bucket_at_save,
+                  "note": r.note, "recommendation_id": r.recommendation_id} for r in rows]
+
+    items: list[dict[str, Any]] = []
+    for s in saved:
+        p = catalog_svc.get_program(s["program_id"]) or {}
+        items.append({
+            **s,
+            "program_name": p.get("name"),
+            "university_name": p.get("university_name"),
+            "country": p.get("country"),
+            "annual_tuition": p.get("annual_tuition"),
+            "currency": p.get("currency"),
+            "application_deadline": p.get("application_deadline"),
+        })
+    return _ok(saved=items, count=len(items))
+
+
+def remove_saved_program(user_id: str, program_id: str) -> dict[str, Any]:
+    """Remove a programme from the shortlist. Never touches an existing application."""
+    from sqlalchemy import select
+
+    from app.db.base import session_scope
+    from app.db.models import SavedProgram
+
+    with session_scope() as db:
+        row = db.execute(
+            select(SavedProgram).where(SavedProgram.user_id == user_id,
+                                       SavedProgram.program_id == program_id)
+        ).scalar_one_or_none()
+        if row is None:
+            return _ok(removed=False, reason="not_saved")
+        db.delete(row)
+    return _ok(removed=True, program_id=program_id)
+
+
 AGENT3_TOOLS = {
     "check_eligibility": check_eligibility,
     "recommend_programs": recommend_programs,
     "compare_programs": compare_programs,
+    "save_program": save_program,
+    "list_saved_programs": list_saved_programs,
+    "remove_saved_program": remove_saved_program,
 }
 
 

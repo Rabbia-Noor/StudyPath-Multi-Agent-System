@@ -9,7 +9,7 @@ from app.frontend.components import ui
 
 def render(api: Api) -> None:
     ui.page_header("Saved universities",
-                   "Your shortlist. Generating an application plan here starts Agent 2 for that "
+                   "Your shortlist. Generating an application plan here starts planning for that "
                    "programme only — nothing runs automatically.",
                    "Shortlist")
 

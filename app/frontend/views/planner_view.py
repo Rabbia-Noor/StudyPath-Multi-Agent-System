@@ -15,7 +15,7 @@ def render(api: Api) -> None:
     ui.page_header("Application planner",
                    "Programme-specific checklist, document gaps and a timeline back-planned from "
                    "the official deadline.",
-                   "Agent 2 · Application planning")
+                   "Application planning")
 
     try:
         apps = api.applications()["items"]
@@ -67,8 +67,8 @@ def render(api: Api) -> None:
     cols[3].markdown(ui.stat("Deadline", application.get("deadline") or "Not published",
                              application.get("intake") or "Intake not set"), unsafe_allow_html=True)
 
-    if st.button("Regenerate plan with Agent 2", key="regen"):
-        with st.spinner("Agent 2 is rebuilding the checklist and timeline…"):
+    if st.button("Regenerate plan", key="regen"):
+        with st.spinner("Rebuilding the checklist and timeline…"):
             try:
                 api.generate_plan(app_id)
                 st.rerun()
