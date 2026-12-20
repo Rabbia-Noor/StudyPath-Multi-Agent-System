@@ -237,6 +237,55 @@ class TestGapAnalysis:
         assert ielts["status"] == "missing"
 
 
+    def test_unreadable_document_needs_review(self, client, auth):
+        """Unreadable uploads must not satisfy required checklist items."""
+        app_resp = client.post(
+            "/api/applications",
+            headers=auth,
+            json={"program_id": "sapienza-ms-cs"},
+        )
+        app_id = app_resp.json()["id"]
+
+        # Generate the application's document checklist.
+        client.post(f"/api/applications/{app_id}/plan", headers=auth)
+
+        # Create a blank PDF that cannot provide readable text.
+        import pymupdf
+
+        pdf_doc = pymupdf.open()
+        pdf_doc.new_page()
+        pdf_bytes = pdf_doc.tobytes()
+        pdf_doc.close()
+
+        # Upload it as an IELTS document.
+        upload = client.post(
+            "/api/documents",
+            headers=auth,
+            files={"file": ("unreadable_ielts.pdf", pdf_bytes, "application/pdf")},
+            data={"declared_type": "ielts"},
+        )
+        assert upload.status_code == 201, upload.text
+        assert upload.json()["readability"] == "unreadable"
+
+        # Re-run the plan so checklist statuses synchronize.
+        client.post(f"/api/applications/{app_id}/plan", headers=auth)
+
+        gaps = client.get(
+            f"/api/applications/{app_id}/gaps",
+            headers=auth,
+        ).json()
+
+        ielts = next(item for item in gaps["items"] if item["doc_type"] == "ielts")
+
+        assert ielts["status"] == "needs_review"
+        assert ielts["readable"] is False
+        assert any(
+            item["doc_type"] == "ielts"
+            and item["reason"] == "Uploaded file is hard to read"
+            for item in gaps["attention"]
+        )
+
+
 # --------------------------------------------------------------------------- SOP
 class TestSopGeneration:
     def test_outline_targets_selected_programme(self, client, auth):
