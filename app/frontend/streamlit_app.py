@@ -54,7 +54,8 @@ NAV_GROUPS: list[tuple[str, list[tuple[str, str]]]] = [
     ("Overview", [
         ("dashboard", "Dashboard"),
     ]),
-    ("Find programmes", [
+       ("Find programmes", [
+        ("research", "University Research"),
         ("search", "Find Universities"),
         ("recommendations", "My Recommendations"),
         ("saved", "Saved Universities"),
@@ -403,6 +404,7 @@ def render_page(page: str) -> None:
         planner_view,
         profile_view,
         recommendations_view,
+        research_view,
         saved_view,
         search_view,
         settings_view,
@@ -413,6 +415,7 @@ def render_page(page: str) -> None:
         "dashboard": dashboard_view.render,
         "search": search_view.render,
         "recommendations": recommendations_view.render,
+        "research": research_view.render,
         "saved": saved_view.render,
         "compare": compare_view.render,
         "applications": applications_view.render,
