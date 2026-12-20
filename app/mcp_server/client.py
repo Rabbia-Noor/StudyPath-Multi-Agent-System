@@ -35,6 +35,9 @@ def _registry(server_key: str) -> dict[str, Any]:
     if server_key == "agent2":
         from app.mcp_server.server2 import AGENT2_TOOLS
         return AGENT2_TOOLS
+    if server_key == "agent3":
+        from app.mcp_server.eligibility_tools import AGENT3_TOOLS
+        return AGENT3_TOOLS
     raise KeyError(f"unknown MCP server key: {server_key}")
 
 
