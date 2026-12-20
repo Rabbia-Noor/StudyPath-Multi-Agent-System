@@ -148,6 +148,7 @@ async def main() -> None:
     with session_scope() as db:
         for rec in (top, second):
             apps_svc.save_program(db, user_id, rec["program_id"])
+            apps_svc.log(db, user_id, "api", "program_saved", {"program_id": rec["program_id"]})
     with session_scope() as db:
         app_row = apps_svc.create_application(db, user_id, top["program_id"])
         app_id = app_row.id
@@ -186,6 +187,13 @@ async def main() -> None:
                             outline=result["outline"], content=result["content"],
                             input_facts=facts, generator=result["generator"]))
             db.commit()
+    with session_scope() as db:
+        apps_svc.log(db, user_id, "agent2", "application_plan_generated",
+                     {"program_id": top["program_id"], "application_id": app_id})
+        for filename in uploads:
+            apps_svc.log(db, user_id, "api", "document_uploaded", {"filename": filename})
+        apps_svc.log(db, user_id, "agent1", "research_completed",
+                     {"run_id": run_id, "returned": len(state["recommendations"])})
     print("SOP: one draft with a programme-specific outline")
     print("\nDemo data ready. Open the Streamlit app and sign in with the credentials above.")
 

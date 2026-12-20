@@ -33,6 +33,16 @@ class LoginIn(BaseModel):
     password: str
 
 
+class PasswordChangeIn(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=6, max_length=128)
+
+
+class AccountUpdateIn(BaseModel):
+    full_name: str | None = Field(default=None, min_length=2, max_length=160)
+    email: EmailStr | None = None
+
+
 class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
@@ -92,6 +102,10 @@ class ProfileOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: str
     user_id: str
+    # denormalised from the owning account so the profile page can show a
+    # header without a second round-trip
+    full_name: str | None = None
+    email: str | None = None
     degree: str | None = None
     major: str | None = None
     university_name: str | None = None
@@ -136,6 +150,8 @@ class CompletionOut(BaseModel):
     percent: int
     missing: list[str]
     sections: dict[str, int]
+    section_titles: dict[str, str] = Field(default_factory=dict)
+    mandatory_complete: bool = False
 
 
 # --------------------------------------------------------------------------- search
@@ -402,6 +418,8 @@ class DashboardOut(BaseModel):
     latest_run: dict[str, Any] | None = None
     document_count: int = 0
     recent_activity: list[dict[str, Any]] = Field(default_factory=list)
+    # chart-ready aggregates, all derived from this student's own rows
+    stats: dict[str, Any] = Field(default_factory=dict)
 
 
 # --------------------------------------------------------------------------- agent state

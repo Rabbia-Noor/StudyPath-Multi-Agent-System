@@ -306,6 +306,158 @@ hr {{ border-color: var(--sp-line); margin: 1.1rem 0; }}
 .sp-step.on {{ background: var(--sp-brand-soft); border-color: var(--sp-sage); color: var(--sp-brand); }}
 .sp-step.done {{ background: var(--sp-green-soft); border-color: #bfe0d2; color: var(--sp-green); }}
 
+/* =========================================================== dashboard charts */
+/* Hand-drawn SVG charts (components/charts.py). Motion is CSS-only and is
+   disabled wholesale by the prefers-reduced-motion block at the end. */
+.sp-ch-tile {{
+  position: relative; height: 100%; overflow: hidden;
+  background: var(--sp-surface); border: 1px solid var(--sp-line);
+  border-radius: var(--sp-radius); box-shadow: var(--sp-shadow);
+  padding: 1rem 1.15rem 1.05rem;
+}}
+.sp-ch-tile::before {{
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 3px;
+  background: var(--sp-accent, var(--sp-brand));
+}}
+.sp-ch-tile-top {{ display: flex; align-items: center; justify-content: space-between; gap: .5rem; }}
+.sp-ch-tile-label {{
+  font-size: .68rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--sp-ink-3);
+}}
+.sp-ch-tile-icon {{ font-size: .95rem; line-height: 1; }}
+.sp-ch-tile-value {{
+  font-size: 1.85rem; font-weight: 780; color: var(--sp-ink); line-height: 1.1;
+  margin-top: .3rem; letter-spacing: -.02em;
+}}
+.sp-ch-tile-hint {{ font-size: .76rem; color: var(--sp-ink-2); margin-top: .25rem; }}
+.sp-ch-tile-track {{
+  height: 5px; border-radius: 99px; background: #e3eae9; overflow: hidden; margin-top: .6rem;
+}}
+.sp-ch-tile-track > span {{
+  display: block; height: 100%; border-radius: 99px;
+  animation: sp-grow-x .9s cubic-bezier(.2,.8,.2,1) both; transform-origin: left;
+}}
+
+/* ---------- donut ---------- */
+.sp-ch-donut {{ display: flex; align-items: center; gap: 1.3rem; flex-wrap: wrap; }}
+.sp-ch-donut-wrap {{ position: relative; flex: none; }}
+.sp-ch-center {{
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; pointer-events: none;
+}}
+.sp-ch-center-value {{ font-size: 1.5rem; font-weight: 800; color: var(--sp-ink); line-height: 1; }}
+.sp-ch-center-value-sm {{ font-size: .92rem; }}
+.sp-ch-center-label {{
+  font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--sp-ink-3); margin-top: .15rem;
+}}
+.sp-ch-legend {{ display: flex; flex-direction: column; gap: .42rem; min-width: 0; flex: 1; }}
+.sp-ch-legend-item {{ display: flex; align-items: center; gap: .5rem; font-size: .82rem; color: var(--sp-ink-2); }}
+.sp-ch-dot {{ width: 9px; height: 9px; border-radius: 3px; flex: none; }}
+.sp-ch-legend-label {{ flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+.sp-ch-legend-value {{ color: var(--sp-ink); }}
+
+/* ---------- arc draw-in ---------- */
+.sp-arc {{ animation: sp-arc-in 1.1s cubic-bezier(.2,.8,.2,1) both; }}
+
+/* ---------- horizontal bars ---------- */
+.sp-ch-bars {{ display: flex; flex-direction: column; gap: .72rem; }}
+.sp-ch-bar {{ animation: sp-rise .5s cubic-bezier(.2,.8,.2,1) both; }}
+.sp-ch-bar-head {{
+  display: flex; align-items: baseline; justify-content: space-between; gap: .75rem;
+  font-size: .82rem; margin-bottom: .26rem;
+}}
+.sp-ch-bar-label {{
+  color: var(--sp-ink); font-weight: 640; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}}
+.sp-ch-bar-value {{ color: var(--sp-ink-2); font-weight: 700; white-space: nowrap; font-size: .8rem; }}
+.sp-ch-bar-track {{ height: 8px; border-radius: 99px; background: #e3eae9; overflow: hidden; }}
+.sp-ch-bar-fill {{
+  display: block; height: 100%; border-radius: 99px; min-width: 3px;
+  animation: sp-grow-x .95s cubic-bezier(.2,.8,.2,1) both; transform-origin: left;
+}}
+.sp-ch-bar-sub {{ font-size: .74rem; color: var(--sp-ink-3); margin-top: .22rem; }}
+
+/* ---------- readiness ring ---------- */
+.sp-ch-ring {{ position: relative; }}
+
+/* ---------- sparkline ---------- */
+.sp-ch-spark {{ display: block; overflow: visible; }}
+
+/* ---------- hero stat row (dashboard) ---------- */
+.sp-dash-hero {{ position: relative; }}
+.sp-dash-hero .sp-hero-stats {{
+  display: flex; gap: 1.9rem; flex-wrap: wrap; margin: 1.05rem 0 0;
+  position: relative; z-index: 1;
+}}
+.sp-dash-hero .sp-hero-stat {{ min-width: 84px; }}
+.sp-dash-hero .sp-hero-stat b {{
+  display: block; font-size: 1.42rem; font-weight: 780; color: #fff; line-height: 1.1;
+  letter-spacing: -.02em;
+}}
+.sp-dash-hero .sp-hero-stat span {{
+  display: block; font-size: .7rem; font-weight: 640; letter-spacing: .07em;
+  text-transform: uppercase; color: #9fc4c1; margin-top: .18rem;
+}}
+
+/* ---------- pipeline rows ---------- */
+.sp-pipe {{
+  display: flex; align-items: center; gap: 1rem; padding: .85rem 0;
+  border-bottom: 1px solid var(--sp-line-2);
+}}
+.sp-pipe:last-child {{ border-bottom: none; }}
+.sp-pipe-body {{ flex: 1; min-width: 0; }}
+.sp-pipe-title {{ font-size: .9rem; font-weight: 680; color: var(--sp-ink); margin: 0; }}
+.sp-pipe-sub {{ font-size: .78rem; color: var(--sp-ink-3); margin: .12rem 0 .4rem; }}
+.sp-pipe-meta {{ display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }}
+.sp-pipe-side {{ display: flex; flex-direction: column; align-items: flex-end; gap: .3rem; flex: none; }}
+.sp-pipe-days {{ font-size: .74rem; color: var(--sp-ink-2); white-space: nowrap; }}
+
+/* ---------- quick actions ---------- */
+/* Tiles are Streamlit buttons (key prefix dash_qa_) so they keep the websocket
+   session; they are styled to look like cards. */
+div[class*="st-key-dash_qa_"] button {{
+  justify-content: flex-start; text-align: left; width: 100%; min-height: 3.05rem;
+  background: var(--sp-surface); border: 1px solid var(--sp-line); border-radius: 12px;
+  padding: .65rem .9rem !important; color: var(--sp-ink);
+  font-size: .82rem; font-weight: 660; line-height: 1.3;
+  box-shadow: 0 1px 2px rgba(4,20,32,.04);
+  transition: transform .18s cubic-bezier(.2,.8,.2,1), border-color .18s ease, box-shadow .2s ease;
+}}
+div[class*="st-key-dash_qa_"] button:hover {{
+  transform: translateY(-2px); border-color: var(--sp-sage); color: var(--sp-brand);
+  box-shadow: 0 12px 24px -18px rgba(4,20,32,.6); background: #fff;
+}}
+div[class*="st-key-dash_qa_"] button:focus:not(:active) {{ border-color: var(--sp-brand); }}
+div[class*="st-key-dash_qa_"] button p {{ font-size: .82rem; font-weight: 660; }}
+
+/* ---------- activity feed ---------- */
+.sp-feed {{ list-style: none; margin: 0; padding: 0; position: relative; }}
+.sp-feed li {{ position: relative; padding: 0 0 .8rem 1.35rem; margin: 0 0 .1rem; }}
+.sp-feed li::before {{
+  content: ""; position: absolute; left: 3px; top: .42rem; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--sp-sage); box-shadow: 0 0 0 3px var(--sp-brand-soft);
+}}
+.sp-feed li::after {{
+  content: ""; position: absolute; left: 6.5px; top: 1.1rem; bottom: 0; width: 1px;
+  background: var(--sp-line);
+}}
+.sp-feed li:last-child::after {{ display: none; }}
+.sp-feed .sp-feed-title {{ font-size: .84rem; font-weight: 640; color: var(--sp-ink); }}
+.sp-feed .sp-feed-meta {{ font-size: .74rem; color: var(--sp-ink-3); margin-top: .1rem; }}
+
+@keyframes sp-grow-x {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}
+@keyframes sp-rise {{ from {{ opacity: 0; transform: translateY(7px); }} to {{ opacity: 1; transform: none; }} }}
+@keyframes sp-arc-in {{ from {{ opacity: .25; }} to {{ opacity: 1; }} }}
+
+@media (prefers-reduced-motion: reduce) {{
+  .sp-ch-tile-track > span, .sp-ch-bar, .sp-ch-bar-fill, .sp-arc {{ animation: none !important; }}
+}}
+@media (max-width: 1100px) {{
+  .sp-qa {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+}}
+
 </style>
 """
 

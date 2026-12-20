@@ -19,6 +19,7 @@ from app.db.models import (
     SavedProgram,
 )
 from app.services import catalog as catalog_svc
+from app.services import documents as docs_svc
 
 STATUSES = [
     "shortlisted", "preparing_documents", "ready_to_apply", "submitted",
@@ -319,3 +320,112 @@ def recommendations_for_run(db: Session, run_id: str) -> list[Recommendation]:
     return list(db.execute(
         select(Recommendation).where(Recommendation.run_id == run_id)
     ).scalars().all())
+
+
+# --------------------------------------------------------------------------- dashboard stats
+def pipeline_rows(db: Session, user_id: str) -> list[dict[str, Any]]:
+    """Every application with enough context for the dashboard pipeline view."""
+    out: list[dict[str, Any]] = []
+    for app_row in list_applications(db, user_id):
+        program = catalog_svc.get_program(app_row.program_id, db)
+        tasks = tasks_for(db, app_row.id)
+        checklist = checklist_for(db, app_row.id)
+        required = [c for c in checklist if c.required]
+        ready = [c for c in required if c.status in ("uploaded", "not_applicable", "will_provide_later")]
+        done_tasks = [t for t in tasks if t.status == "done"]
+        out.append({
+            "application_id": app_row.id,
+            "program_id": app_row.program_id,
+            "programme": program["name"] if program else app_row.program_id,
+            "university": program.get("university_name") if program else "",
+            "country": program.get("country") if program else "",
+            "status": app_row.status,
+            "deadline": app_row.deadline,
+            "intake": app_row.intake,
+            "tasks_total": len(tasks),
+            "tasks_done": len(done_tasks),
+            "docs_total": len(required),
+            "docs_ready": len(ready),
+            "readiness": int(round(100 * (
+                ((len(done_tasks) / len(tasks)) if tasks else 0) * .5
+                + ((len(ready) / len(required)) if required else 0) * .5
+            ))),
+        })
+    return out
+
+
+def stats_summary(db: Session, user_id: str) -> dict[str, Any]:
+    """Aggregate numbers behind the dashboard charts.
+
+    Everything is derived from the student's own rows -- no fabricated values and
+    no catalog figures (those live under /catalog/meta).
+    """
+    saved = saved_rows(db, user_id)
+    apps = pipeline_rows(db, user_id)
+    run = latest_run(db, user_id)
+    recs = recommendations_for_run(db, run.id) if run is not None else []
+
+    buckets: dict[str, int] = {"ambitious": 0, "target": 0, "safer": 0}
+    eligibility: dict[str, int] = {"eligible": 0, "potentially_eligible": 0, "not_eligible": 0}
+    top_matches: list[dict[str, Any]] = []
+    scholarship_hits = 0
+    for rec in recs:
+        if rec.bucket in buckets:
+            buckets[rec.bucket] += 1
+        if rec.eligibility in eligibility:
+            eligibility[rec.eligibility] += 1
+        program = catalog_svc.get_program(rec.program_id, db)
+        top_matches.append({
+            "programme": program["name"] if program else rec.program_id,
+            "university": program.get("university_name") if program else "",
+            "country": program.get("country") if program else "",
+            "score": float(rec.score or 0.0),
+            "bucket": rec.bucket,
+            "eligibility": rec.eligibility,
+            "program_id": rec.program_id,
+            "recommendation_id": rec.id,
+        })
+        scholarship_hits += len(rec.scholarship_matches or [])
+    top_matches.sort(key=lambda m: -m["score"])
+
+    docs = docs_svc.list_documents(db, user_id)
+    checklist_total = sum(a["docs_total"] for a in apps)
+    checklist_ready = sum(a["docs_ready"] for a in apps)
+    tasks_total = sum(a["tasks_total"] for a in apps)
+    tasks_done = sum(a["tasks_done"] for a in apps)
+
+    status_counts: dict[str, int] = {}
+    for app_row in apps:
+        status_counts[app_row["status"]] = status_counts.get(app_row["status"], 0) + 1
+
+    countries: dict[str, int] = {}
+    for row in saved:
+        country = (row.program.university.country if row.program and row.program.university else "") or "Other"
+        countries[country] = countries.get(country, 0) + 1
+
+    return {
+        "match_buckets": buckets,
+        "eligibility": eligibility,
+        "top_matches": top_matches[:6],
+        "scholarship_matches": scholarship_hits,
+        "recommendations_total": len(recs),
+        "pipeline": apps,
+        "status_counts": status_counts,
+        "tasks_total": tasks_total,
+        "tasks_done": tasks_done,
+        "checklist_total": checklist_total,
+        "checklist_ready": checklist_ready,
+        "documents_total": len(docs),
+        "saved_countries": sorted(
+            ({"country": k, "count": v} for k, v in countries.items()),
+            key=lambda x: (-x["count"], x["country"]),
+        ),
+        "runs_total": _runs_count(db, user_id),
+    }
+
+
+def _runs_count(db: Session, user_id: str) -> int:
+    from sqlalchemy import func
+    return int(db.execute(
+        select(func.count()).select_from(RecommendationRun).where(RecommendationRun.user_id == user_id)
+    ).scalar() or 0)
