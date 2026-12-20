@@ -65,12 +65,30 @@ def progress_bar(percent: int, tone: str = "") -> str:
     return f'<div class="{cls}"><span style="width:{pct}%"></span></div>'
 
 
-def stat(label: str, value: str, hint: str = "") -> str:
+def stat(label: str, value: str, hint: str = "", compact: bool = False) -> str:
+    """A KPI tile. `compact` shrinks the value so long phrases still fit one line."""
+    cls = "sp-stat-value sp-stat-value-sm" if compact else "sp-stat-value"
     return (
         f'<div class="sp-stat"><div class="sp-stat-label">{esc(label)}</div>'
-        f'<div class="sp-stat-value">{esc(value)}</div>'
+        f'<div class="{cls}">{esc(value)}</div>'
         + (f'<div class="sp-stat-hint">{esc(hint)}</div>' if hint else "")
         + "</div>"
+    )
+
+
+def form_head(title: str, subtitle: str = "") -> None:
+    """Heading + one-line explanation rendered *inside* a Streamlit form.
+
+    A form is the visual unit on the profile page, so its title belongs in the
+    card rather than floating above it. Accepts already-safe strings (titles are
+    ours); `subtitle` is escaped.
+    """
+    st.markdown(
+        '<div class="sp-form-head">'
+        f'<div class="sp-form-title">{title}</div>'
+        + (f'<p class="sp-form-sub">{esc(subtitle)}</p>' if subtitle else "")
+        + "</div>",
+        unsafe_allow_html=True,
     )
 
 
@@ -106,7 +124,11 @@ def card(body_html: str, tight: bool = False) -> None:
 # --------------------------------------------------------------------------- program card
 def program_card_html(program: dict[str, Any], recommendation: dict[str, Any] | None = None,
                       saved: bool = False) -> str:
-    """Headline block for a programme (+ optional recommendation details)."""
+    """Programme card: title, key facts and (optionally) match details.
+
+    Returns a complete `.sp-card` block — callers render it with
+    `st.markdown(..., unsafe_allow_html=True)`.
+    """
     rec = recommendation or {}
     bits: list[str] = []
 
@@ -133,10 +155,13 @@ def program_card_html(program: dict[str, Any], recommendation: dict[str, Any] | 
     fact_row = []
     fact_row.append(("Tuition / year", money(program.get("annual_tuition"), program.get("currency") or "EUR")))
     fact_row.append(("Deadline", program.get("application_deadline") or "Not published"))
-    if rec:
-        fact_row.append(("Match score", f'{rec.get("score", 0):.1f} / 100'))
+    # Only show match facts that actually exist. A saved programme has a bucket
+    # but no score snapshot, and printing "0.0 / 100" for it would be a lie.
+    if rec.get("score") is not None:
+        fact_row.append(("Match score", f'{rec["score"]:.1f} / 100'))
+    if rec.get("estimated_annual_cost") is not None:
         fact_row.append(("Est. total / year",
-                         money(rec.get("estimated_annual_cost"), rec.get("cost_currency") or "EUR")))
+                         money(rec["estimated_annual_cost"], rec.get("cost_currency") or "EUR")))
     bits.append('<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.55rem;margin-top:.4rem">')
     for label, value in fact_row:
         bits.append(
@@ -146,14 +171,17 @@ def program_card_html(program: dict[str, Any], recommendation: dict[str, Any] | 
         )
     bits.append("</div>")
 
-    if rec:
+    status_bits = []
+    if rec.get("eligibility"):
+        status_bits.append(eligibility_pill(rec["eligibility"]))
+    if saved:
+        status_bits.append(pill("Saved", "green"))
+    if status_bits:
         bits.append(
             '<div style="margin-top:.65rem;display:flex;gap:.35rem;flex-wrap:wrap">'
-            + eligibility_pill(rec.get("eligibility", ""))
-            + (f' {pill("Saved", "green")}' if saved else "")
-            + "</div>"
+            + " ".join(status_bits) + "</div>"
         )
-    return "".join(bits)
+    return f'<div class="sp-card">{"".join(bits)}</div>'
 
 
 # --------------------------------------------------------------------------- checks table
