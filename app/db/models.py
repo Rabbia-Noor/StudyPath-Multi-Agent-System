@@ -61,6 +61,14 @@ class User(Base, TimestampMixin):
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[str] = mapped_column(String(20), default="student")
 
+    # --- account details (Module 1, "student account information") -----------
+    # Kept on the user row, not the profile row: they describe the account (how
+    # the student signs in / where StudyPath reaches them), not their academics.
+    phone: Mapped[str | None] = mapped_column(String(40))
+    country: Mapped[str | None] = mapped_column(String(80))          # where they live now
+    date_of_birth: Mapped[str | None] = mapped_column(String(20))    # ISO date, optional
+    preferred_language: Mapped[str] = mapped_column(String(40), default="English")
+
     profile: Mapped["StudentProfile | None"] = relationship(
         back_populates="user", uselist=False, cascade="all, delete-orphan"
     )

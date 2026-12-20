@@ -31,7 +31,8 @@ class Api:
     def _request(self, method: str, path: str, **kwargs: Any) -> Any:
         url = f"{self.base_url}{path}"
         try:
-            resp = requests.request(method, url, headers=self._headers(), timeout=self.timeout, **kwargs)
+            timeout = kwargs.pop("timeout", self.timeout)
+            resp = requests.request(method, url, headers=self._headers(), timeout=timeout, **kwargs)
         except requests.RequestException as exc:
             raise ApiError(f"Cannot reach the StudyPath API at {self.base_url}. "
                            "Is the FastAPI server running?") from exc
@@ -59,6 +60,17 @@ class Api:
 
     def me(self) -> dict[str, Any]:
         return self._request("GET", "/api/auth/me")
+
+    def account(self) -> dict[str, Any]:
+        """Account + saved profile + preferences + completion in one call."""
+        return self._request("GET", "/api/auth/account")
+
+    def update_account(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return self._request("PATCH", "/api/auth/me", json=payload)
+
+    def change_password(self, current_password: str, new_password: str) -> None:
+        self._request("POST", "/api/auth/password",
+                      json={"current_password": current_password, "new_password": new_password})
 
     # ------------------------------------------------------------------ profile
     def get_profile(self) -> dict[str, Any]:
@@ -167,3 +179,19 @@ class Api:
 
     def health(self) -> dict[str, Any]:
         return self._request("GET", "/health")
+
+    # ------------------------------------------------------------------ discovery (Member 2)
+    def discover(self, url: str, university_id: str | None = None, name: str | None = None,
+                 country: str | None = None, extra_urls: list[str] | None = None) -> dict[str, Any]:
+        return self._request("POST", "/api/discovery/discover", timeout=None,
+                             json={"url": url, "university_id": university_id, "name": name,
+                                   "country": country, "extra_urls": extra_urls or None})
+
+    def save_discovered(self, record: dict[str, Any], university_name: str | None = None,
+                        country: str | None = None) -> dict[str, Any]:
+        return self._request("POST", "/api/discovery/save",
+                             json={"record": record, "university_name": university_name,
+                                   "country": country})
+
+    def verify_program(self, program_id: str, note: str | None = None) -> dict[str, Any]:
+        return self._request("POST", f"/api/discovery/verify/{program_id}", json={"note": note})

@@ -22,6 +22,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "app" / "frontend"
 ENTRY = FRONTEND / "streamlit_app.py"
+PROFILE_VIEW = FRONTEND / "views" / "profile_view.py"
 
 
 class TestEntryPoint:
@@ -158,3 +159,119 @@ class TestAllViewImports:
                                 text=True, cwd=str(ROOT), timeout=120)
         assert result.returncode == 0, result.stderr
         assert "ALL OK" in result.stdout
+
+
+class TestUiCopyRules:
+    """The UI is a student-facing product: internal implementation vocabulary
+    (agent names, protocols, framework names) must never leak into it."""
+
+    FRONTEND_FILES = [ENTRY, FRONTEND / "theme.py", FRONTEND / "components" / "ui.py",
+                      *sorted((FRONTEND / "views").glob("*_view.py"))]
+    BANNED = ["langgraph", "agent 1", "agent 2", "research agent", "planning agent",
+              "a2a protocol", "mcp transport", "mcp tool"]
+
+    def test_no_internal_vocabulary_in_user_facing_strings(self):
+        import re
+        offenders = []
+        for path in self.FRONTEND_FILES:
+            # ignore comments/docstrings: strip them before checking
+            src = path.read_text(encoding="utf-8")
+            src = re.sub(r'""".*?"""', "", src, flags=re.S)
+            src = re.sub(r"'''.*?'''", "", src, flags=re.S)
+            src = re.sub(r"#.*", "", src)
+            low = src.lower()
+            for term in self.BANNED:
+                if term in low:
+                    offenders.append((path.name, term))
+        assert not offenders, f"internal vocabulary leaked into the UI: {offenders}"
+
+    def test_landing_page_exists_for_signed_out_visitors(self):
+        source = ENTRY.read_text(encoding="utf-8")
+        assert "def render_landing" in source
+        assert "render_landing()" in source
+        # signed-out branch must render the landing page, not the auth wall.
+        # `main()` asks the shared session helper rather than poking
+        # st.session_state directly, so accept either form.
+        signed_out_guard = (
+            'if not st.session_state.get("token"):\n        render_landing()' in source
+            or "if not session.is_signed_in():\n        render_landing()" in source
+        )
+        assert signed_out_guard, "the signed-out branch no longer renders the landing page"
+
+    def test_sidebar_nav_uses_state_preserving_buttons(self):
+        """<a href> reloads the page and wipes the Streamlit session (logs the
+        student out). Navigation must be st.button keyed nav_*."""
+        source = ENTRY.read_text(encoding="utf-8")
+        assert 'key=f"nav_{key}"' in source
+        assert "sp-nav\">" not in source, "raw <a href> nav was reintroduced"
+
+
+class TestComponentContracts:
+    def test_program_card_is_a_complete_wrapped_card(self):
+        from app.frontend.components import ui
+        html = ui.program_card_html({"name": "MSc CS", "university_name": "Sapienza",
+                                     "country": "Italy", "degree_level": "Masters",
+                                     "field": "Computer Science", "annual_tuition": 2900,
+                                     "currency": "EUR"})
+        assert html.startswith('<div class="sp-card">') and html.endswith("</div>")
+        assert html.count('class="sp-card"') == 1
+
+    def test_program_card_hides_absent_match_facts(self):
+        """A saved programme has no score snapshot — never render '0.0 / 100'."""
+        from app.frontend.components import ui
+        program = {"name": "MSc CS", "university_name": "Padova", "country": "Italy",
+                   "degree_level": "Masters", "field": "CS", "annual_tuition": 2700,
+                   "currency": "EUR"}
+        without = ui.program_card_html(program, {"bucket": None})
+        assert "Match score" not in without
+        assert "Est. total / year" not in without
+        with_rec = ui.program_card_html(
+            program, {"score": 96.9, "bucket": "safer", "eligibility": "eligible",
+                      "estimated_annual_cost": 9000, "cost_currency": "EUR"})
+        assert "Match score" in with_rec and "96.9 / 100" in with_rec
+
+    def test_stat_compact_variant_is_available(self):
+        from app.frontend.components import ui
+        assert "sp-stat-value-sm" in ui.stat("Status", "Preparing documents", compact=True)
+        assert "sp-stat-value-sm" not in ui.stat("Status", "Preparing documents")
+
+    def test_program_card_renders_no_empty_pills(self):
+        """A saved programme carries a bucket but no eligibility — don't render
+        an empty pill for the missing value."""
+        from app.frontend.components import ui
+        program = {"name": "MSc CS", "university_name": "Padova", "country": "Italy",
+                   "degree_level": "Masters", "field": "CS", "annual_tuition": 2700,
+                   "currency": "EUR"}
+        html = ui.program_card_html(program, {"bucket": None})
+        # an empty pill would be <span class="sp-pill grey"></span>
+        assert '<span class="sp-pill grey"></span>' not in html
+        assert "sp-pill grey\"> </span>" not in html
+
+
+class TestProfilePageContracts:
+    """Guards for the profile wizard's form behaviour."""
+
+    def test_profile_view_never_reassigns_a_widget_key(self):
+        """Writing st.session_state["p_*"] after the widget exists raises
+        StreamlitWidgetAlreadyInstantiatedError and silently breaks the Save
+        button (the whole render aborts before the API call)."""
+        import re
+        source = PROFILE_VIEW.read_text(encoding="utf-8")
+        assignments = re.findall(r'st\.session_state\[["\']p_[a-z_]+["\']\]\s*=', source)
+        assert not assignments, f"widget key reassigned: {assignments}"
+
+    def test_profile_view_marks_the_five_required_fields(self):
+        source = PROFILE_VIEW.read_text(encoding="utf-8")
+        for label in ("Degree *", "Major / field of study *", "CGPA / percentage *",
+                      "Desired degree *", "Preferred field of study *"):
+            assert label in source, f"required field label missing: {label}"
+
+    def test_profile_view_exposes_save_and_continue(self):
+        source = PROFILE_VIEW.read_text(encoding="utf-8")
+        assert "Save & continue" in source
+        assert "_form_actions" in source
+
+    def test_profile_view_shows_a_saved_readback(self):
+        source = PROFILE_VIEW.read_text(encoding="utf-8")
+        assert "Saved on your account" in source
+        assert "sp-recap-row" in source

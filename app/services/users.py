@@ -59,6 +59,63 @@ def authenticate(db: Session, email: str, password: str) -> User | None:
     return user
 
 
+ACCOUNT_FIELDS = ("phone", "country", "date_of_birth", "preferred_language")
+
+
+def update_account(db: Session, user: User, data: dict[str, Any]) -> User:
+    """Edit the account itself. Raises ValueError on a taken email.
+
+    Partial update: keys absent from ``data`` keep their stored value; an
+    explicit ``None`` clears an optional field.
+    """
+    if "full_name" in data and data["full_name"] is not None and data["full_name"].strip():
+        user.full_name = data["full_name"].strip()
+    if "email" in data and data["email"] is not None:
+        email = data["email"].lower().strip()
+        if email != user.email:
+            taken = get_user_by_email(db, email)
+            if taken is not None and taken.id != user.id:
+                raise ValueError("email_already_registered")
+            user.email = email
+    for key in ACCOUNT_FIELDS:
+        if key in data:
+            value = data[key]
+            if isinstance(value, str):
+                value = value.strip() or None
+            if key == "preferred_language" and not value:
+                continue                      # never blank a NOT NULL column
+            setattr(user, key, value)
+    db.commit()
+    db.refresh(user)
+    return user
+
+
+def build_account(db: Session, user: User) -> dict[str, Any]:
+    """The whole saved picture of one student in a single payload.
+
+    Returned by login / register / `PATCH /api/auth/me` / `GET /api/auth/me` so
+    every screen can show what is already stored without another request.
+    """
+    profile = get_profile_row(db, user.id)
+    prefs = get_preference_row(db, user.id)
+    return {
+        "user": user,
+        "profile": profile,
+        "preferences": prefs,
+        "completion": completion(db, user.id),
+    }
+
+
+def change_password(db: Session, user: User, current_password: str, new_password: str) -> bool:
+    """Rotate the password after verifying the current one. False if it is wrong."""
+    if not verify_password(current_password, user.password_hash):
+        return False
+    user.password_hash = hash_password(new_password)
+    db.commit()
+    db.refresh(user)
+    return True
+
+
 # --------------------------------------------------------------------------- profile
 def get_profile_row(db: Session, user_id: str) -> StudentProfile:
     row = db.execute(select(StudentProfile).where(StudentProfile.user_id == user_id)).scalars().first()
@@ -82,15 +139,28 @@ def get_preference_row(db: Session, user_id: str) -> StudentPreference:
     return row
 
 
+PROFILE_FIELDS = {
+    "degree", "major", "university_name", "cgpa", "cgpa_scale", "graduation_year",
+    "specialization", "ielts", "toefl", "other_language_test", "gre", "gmat",
+    "work_experience_years", "research_experience", "custom_instructions",
+}
+PREFERENCE_FIELDS = {
+    "desired_degree", "desired_field", "preferred_countries", "preferred_intake",
+    "program_duration_years", "study_mode", "tuition_budget_annual", "currency",
+    "living_budget_annual", "scholarship_preference", "needs_funding",
+}
+
+
 def update_profile(db: Session, user_id: str, data: dict[str, Any]) -> StudentProfile:
+    """Apply a *partial* update to the academic profile.
+
+    Only the keys present in ``data`` are written, so saving one section of the
+    profile page can never blank out a section that was saved earlier. To clear
+    a field, pass it explicitly as ``None``.
+    """
     row = get_profile_row(db, user_id)
-    editable = {
-        "degree", "major", "university_name", "cgpa", "cgpa_scale", "graduation_year",
-        "specialization", "ielts", "toefl", "other_language_test", "gre", "gmat",
-        "work_experience_years", "research_experience", "custom_instructions",
-    }
     for key, value in data.items():
-        if key in editable:
+        if key in PROFILE_FIELDS:
             setattr(row, key, value)
     db.commit()
     db.refresh(row)
@@ -98,14 +168,14 @@ def update_profile(db: Session, user_id: str, data: dict[str, Any]) -> StudentPr
 
 
 def update_preferences(db: Session, user_id: str, data: dict[str, Any]) -> StudentPreference:
+    """Apply a *partial* update to the study preferences, same rule as above.
+
+    ``needs_funding=False`` is a real value and is kept; a key that is simply
+    absent from ``data`` leaves the stored value alone.
+    """
     row = get_preference_row(db, user_id)
-    editable = {
-        "desired_degree", "desired_field", "preferred_countries", "preferred_intake",
-        "program_duration_years", "study_mode", "tuition_budget_annual", "currency",
-        "living_budget_annual", "scholarship_preference", "needs_funding",
-    }
     for key, value in data.items():
-        if key in editable and value is not None:
+        if key in PREFERENCE_FIELDS:
             setattr(row, key, value)
     db.commit()
     db.refresh(row)
@@ -177,7 +247,7 @@ def completion(db: Session, user_id: str) -> dict[str, Any]:
         "percent": int(round(100 * total / possible_total)),
         "missing": missing,
         "sections": sections,
-        "section_titles": _SECTION_TITLES,
+        "section_titles": {k: _SECTION_TITLES.get(k, k) for k in sections},
         "mandatory_complete": all(
             merged.get(f) not in (None, "", [])
             for f in ("degree", "major", "cgpa", "desired_degree", "desired_field")
