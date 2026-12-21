@@ -5,7 +5,7 @@ import streamlit as st
 
 from app.frontend.api_client import Api, ApiError
 from app.frontend.components import ui
-
+from app.frontend.views.profile_view import COUNTRIES
 BADGES = {
     "verified": "✅ Verified",
     "needs_verification": "🟡 Needs verification",
@@ -27,7 +27,7 @@ def _browse(api: Api) -> None:
     with c1:
         q = st.text_input("Search", placeholder="university, programme or field")
     with c2:
-        country = st.selectbox("Country", ["(all)"] + (meta.get("countries") or []))
+        country = st.selectbox("Country", ["(all)"] + COUNTRIES)
     with c3:
         level = st.selectbox("Degree level", ["(all)"] + (meta.get("degree_levels") or []))
 
