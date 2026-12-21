@@ -1,6 +1,6 @@
 """Find Universities — the search page: profile summary, optional instructions, filters."""
 from __future__ import annotations
-
+from app.frontend.views.profile_view import COUNTRIES
 import streamlit as st
 
 from app.frontend import session
@@ -118,7 +118,7 @@ def render(api: Api) -> None:
     with st.expander("Advanced filters (override your profile for this search only)"):
         f1, f2, f3, f4 = st.columns(4)
         with f1:
-            all_countries = meta.get("countries") or []
+            all_countries = COUNTRIES
             override_countries = st.multiselect(
                 "Countries", all_countries,
                 default=[c for c in (prefs.get("preferred_countries") or []) if c in all_countries],
