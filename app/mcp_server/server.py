@@ -38,6 +38,7 @@ def catalog_search(countries: list[str] | None = None, degree_level: str | None 
         max_tuition=max_tuition, currency=currency, intake=intake,
         study_mode=study_mode, limit=limit,
     )
+    
     # return a compact projection: the full bundle comes from program_bundles
     compact = [
         {

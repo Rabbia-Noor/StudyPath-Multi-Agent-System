@@ -1,4 +1,4 @@
-"""Member 2: University research & discovery page."""
+"""Member 2: University research — browse catalog and verify programmes."""
 from __future__ import annotations
 
 import streamlit as st
@@ -6,6 +6,7 @@ import streamlit as st
 from app.frontend.api_client import Api, ApiError
 from app.frontend.components import ui
 from app.frontend.views.profile_view import COUNTRIES
+
 BADGES = {
     "verified": "✅ Verified",
     "needs_verification": "🟡 Needs verification",
@@ -40,7 +41,7 @@ def _browse(api: Api) -> None:
         return
 
     programs = data.get("programs") or []
-    if country != "(all)":  # the catalog search relaxes filters when empty; keep it strict here
+    if country != "(all)":
         programs = [p for p in programs if p.get("country") == country]
     if not programs:
         st.info("No programmes match these filters.")
@@ -124,68 +125,8 @@ def _detail(api: Api, program_id: str) -> None:
                 st.error(exc.message)
 
 
-def _add_from_url(api: Api) -> None:
-    st.caption("Paste an official programme page. The agent extracts a draft record; "
-               "nothing is saved until you review it.")
-    url = st.text_input("Official programme page URL")
-    c1, c2, c3 = st.columns(3)
-    uni_id = c1.text_input("University id", placeholder="e.g. aalto")
-    uni_name = c2.text_input("University name (new universities only)")
-    country = c3.text_input("Country (new universities only)")
-    extra = st.text_area("Extra official pages (optional, one URL per line)",
-                         placeholder="admissions, language requirements, fees", height=80)
-    if st.button("Discover", type="primary", disabled=not (url and uni_id)):
-        with st.spinner("Fetching the page and extracting details..."):
-            try:
-                                st.session_state["disc_result"] = api.discover(
-                    url.strip(), uni_id.strip(), None, country or None,
-                    [u.strip() for u in extra.splitlines() if u.strip()])
-            except ApiError as exc:
-                st.session_state.pop("disc_result", None)
-                st.error(exc.message)
-
-    result = st.session_state.get("disc_result")
-    if not result:
-        return
-
-    rec = result["record"]
-    st.success("Draft extracted" + (" with the LLM." if result.get("llm_used")
-                                    else " with regex only (LLM unavailable), so expect gaps."))
-    st.markdown(f"**{rec.get('name')}**")
-    a, b, c = st.columns(3)
-    a.metric("Field", rec.get("field") or "Not found")
-    b.metric("Tuition / year", f'{rec["annual_tuition"]:,.0f} {rec.get("currency", "")}'
-             if rec.get("annual_tuition") is not None else "Not found")
-    c.metric("Deadline", rec.get("application_deadline") or "Not found")
-    st.write("**Intakes:** " + (", ".join(rec.get("intakes") or []) or "Not found"))
-    if rec.get("requirements"):
-        st.dataframe([{"Type": r["kind"], "Requirement": r["label"], "Value": r.get("value") or "-",
-                       "Priority": r.get("priority")} for r in rec["requirements"]],
-                     use_container_width=True, hide_index=True)
-    if rec.get("scholarships"):
-        st.dataframe([{"Name": s["name"], "Coverage": s.get("coverage"),
-                       "Eligibility": s.get("eligibility")} for s in rec["scholarships"]],
-                     use_container_width=True, hide_index=True)
-    st.caption(f"Source: {rec.get('official_program_url')} · fetched {rec.get('last_verified')}")
-
-    if rec.get("name") == "Untitled programme":
-        st.error("No programme title was found, so this record cannot be saved.")
-        return
-    if st.button("Save as 'needs verification'", type="primary"):
-        try:
-            saved = api.save_discovered(rec, uni_name or None, country or None)
-            st.session_state.pop("disc_result", None)
-            st.success(f"Saved as {saved['program_id']}. Open it under Browse to verify.")
-        except ApiError as exc:
-            st.error(exc.message)
-
-
 def render(api: Api) -> None:
     ui.page_header("University research",
-                   "Browse the catalog, add programmes from official pages and verify them.",
+                   "Browse the catalog and verify auto-discovered programmes.",
                    "Research & discovery")
-    tab_browse, tab_add = st.tabs(["Browse catalog", "Add from official page"])
-    with tab_browse:
-        _browse(api)
-    with tab_add:
-        _add_from_url(api)
+    _browse(api)

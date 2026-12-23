@@ -177,7 +177,10 @@ class Program(Base, TimestampMixin):
     study_mode: Mapped[str] = mapped_column(String(40), default="On-campus")
     language_of_instruction: Mapped[str] = mapped_column(String(60), default="English")
 
-    annual_tuition: Mapped[float | None] = mapped_column(Float)      # for international students
+    annual_tuition: Mapped[float | None] = mapped_column(Float) 
+    tuition_min: Mapped[float | None] = mapped_column(Float)
+    tuition_max: Mapped[float | None] = mapped_column(Float)
+    tuition_category: Mapped[str | None] = mapped_column(String(40))     # for international students
     currency: Mapped[str] = mapped_column(String(8), default="EUR")
 
     application_deadline: Mapped[str | None] = mapped_column(String(80))   # ISO date or "Rolling"

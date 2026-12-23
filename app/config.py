@@ -51,7 +51,7 @@ class Settings(BaseSettings):
     )
 
     # --- Agent 1 data source ---
-    research_mode: str = "catalog"  # catalog | live
+    research_mode: str = "live"  # catalog | live
     tavily_api_key: str = ""
     jina_api_key: str = ""
 

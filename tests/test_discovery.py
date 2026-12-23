@@ -100,6 +100,6 @@ class TestExtraction:
             raise OSError("network disabled in tests")
 
         monkeypatch.setattr("app.services.discovery.fetch_text", boom)
-        result = discover_program("https://example.edu/msc-cs")
+        result = discover_program("https://www.tum.de/msc-cs")
         assert result["ok"] is False
         assert "fetch_failed" in result["error"]

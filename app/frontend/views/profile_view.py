@@ -29,12 +29,11 @@ from app.frontend.api_client import Api, ApiError
 from app.frontend.components import charts, ui
 
 # --------------------------------------------------------------------------- option lists
-#: study destinations offered by the catalogue
+#: study destinations offered by the catalogue (restricted to the 3 target countries)
 COUNTRIES = [
-    "Germany", "Italy", "Poland", "Netherlands", "Sweden", "Finland", "Austria", "Belgium",
-    "Spain", "Portugal", "France", "Ireland", "Switzerland", "United Kingdom", "Denmark",
-    "Norway", "Czechia", "Hungary", "Estonia", "Türkiye", "United States", "Canada",
-    "Australia", "China", "Japan", "South Korea", "Malaysia", "UAE",
+    "United Kingdom",
+    "Germany",
+    "Italy",
 ]
 DEGREES = ["BS", "BSc", "BE", "B.Tech", "BA", "MBA", "MS", "MSc", "M.Tech", "MA", "PhD"]
 TARGET_DEGREES = ["Masters", "Doctoral", "Bachelors", "Diploma"]

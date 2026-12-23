@@ -19,11 +19,15 @@ from app.db.models import Program, ProgramRequirement, Scholarship, Source, Univ
 
 CATALOG_PATH = PROJECT_ROOT / "data" / "catalog" / "catalog.json"
 
+# Auto-seed disabled: the shipped catalog.json is no longer loaded at startup.
+# Set to True (and restore catalog.json) if you want the pre-seeded catalog back.
+AUTO_SEED_ENABLED = False
+
 
 # --------------------------------------------------------------------------- seed
 def seed_catalog(db: Session | None = None, *, force: bool = False) -> dict[str, int]:
     """Idempotently load data/catalog/catalog.json into the database."""
-    if not CATALOG_PATH.exists():
+    if not AUTO_SEED_ENABLED or not CATALOG_PATH.exists():
         return {"universities": 0, "programs": 0, "scholarships": 0}
 
     data = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
@@ -300,7 +304,9 @@ def catalog_stats() -> dict[str, Any]:
 
 
 def ensure_seeded() -> dict[str, int]:
-    """Called at startup — no-op if catalog rows already exist."""
+    """Called at startup — no-op if auto-seed is disabled or catalog rows exist."""
+    if not AUTO_SEED_ENABLED:
+        return {"universities": 0, "programs": 0, "scholarships": 0}
     with session_scope() as db:
         count = db.execute(select(Program.id).limit(1)).first()
         if count is not None:

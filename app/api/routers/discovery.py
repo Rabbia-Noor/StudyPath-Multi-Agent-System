@@ -20,7 +20,11 @@ class DiscoverIn(BaseModel):
     name: str | None = None
     country: str | None = None
     extra_urls: list[str] | None = None
-
+class WebResearchIn(BaseModel):
+    country: str
+    field: str
+    degree: str = "Master's"
+    max_pages: int = 3
 
 class SaveIn(BaseModel):
     record: dict[str, Any]
@@ -57,4 +61,13 @@ def verify(program_id: str, payload: VerifyIn, user: User = Depends(current_user
     result = research_svc.verify_program(program_id, payload.note)
     if not result.get("ok"):
         raise HTTPException(404, result.get("error", "not found"))
+    return result
+
+@router.post("/web-research")
+def web_research(payload: WebResearchIn, user: User = Depends(current_user)) -> dict[str, Any]:
+    from app.services.web_research import research_country
+    result = research_country(payload.country, payload.field, payload.degree,
+                              max_pages=min(max(payload.max_pages, 1), 3))
+    if not result.get("ok"):
+        raise HTTPException(422, result.get("error", "web research failed"))
     return result

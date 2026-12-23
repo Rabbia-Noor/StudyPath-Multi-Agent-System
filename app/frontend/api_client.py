@@ -94,8 +94,9 @@ class Api:
         return self._request("GET", f"/api/catalog/programs/{program_id}")
 
     # ------------------------------------------------------------------ research
+        # ------------------------------------------------------------------ research
     def search(self, payload: dict[str, Any]) -> dict[str, Any]:
-        return self._request("POST", "/api/research/search", json=payload)
+        return self._request("POST", "/api/research/search", timeout=600, json=payload)
 
     def latest_run(self) -> dict[str, Any]:
         return self._request("GET", "/api/research/runs/latest")
@@ -192,6 +193,10 @@ class Api:
         return self._request("POST", "/api/discovery/save",
                              json={"record": record, "university_name": university_name,
                                    "country": country})
-
+    def web_research(self, country: str, field: str, degree: str = "Master's",
+                     max_pages: int = 3) -> dict[str, Any]:
+        return self._request("POST", "/api/discovery/web-research", timeout=None,
+                             json={"country": country, "field": field,
+                                   "degree": degree, "max_pages": max_pages})
     def verify_program(self, program_id: str, note: str | None = None) -> dict[str, Any]:
         return self._request("POST", f"/api/discovery/verify/{program_id}", json={"note": note})

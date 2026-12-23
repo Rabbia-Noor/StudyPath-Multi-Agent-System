@@ -5,6 +5,7 @@ The LLM never decides these values.
 """
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
 
@@ -27,30 +28,40 @@ _PERCENT_TO_GPA_4 = [
 SUPPORTED_SCALES = (4.0, 5.0, 10.0, 100.0)
 
 
+def _finite_float(value: float | int | str | None) -> float | None:
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return None
+    return num if math.isfinite(num) else None
+
+
 def to_gpa4(value: float | None, scale: float | None = 4.0) -> float | None:
     """Convert a CGPA/percentage on `scale` to an approximate 4.0-scale GPA.
 
     This is a *comparison* normalisation for matching, not an official
     credential evaluation. Results are flagged as approximate in explanations.
     """
-    if value is None or scale is None or scale <= 0:
+    val = _finite_float(value)
+    sc = _finite_float(scale)
+    if val is None or sc is None or sc <= 0:
         return None
-    value = float(value)
-    scale = float(scale)
 
-    if abs(scale - 4.0) < 1e-6:
-        return round(min(value, 4.0), 2)
-    if abs(scale - 5.0) < 1e-6:
-        return round(min(value / 5.0 * 4.0, 4.0), 2)
-    if abs(scale - 10.0) < 1e-6:
-        return round(min(value / 10.0 * 4.0, 4.0), 2)
-    if abs(scale - 100.0) < 1e-6:
+    if abs(sc - 4.0) < 1e-6:
+        return round(min(val, 4.0), 2)
+    if abs(sc - 5.0) < 1e-6:
+        return round(min(val / 5.0 * 4.0, 4.0), 2)
+    if abs(sc - 10.0) < 1e-6:
+        return round(min(val / 10.0 * 4.0, 4.0), 2)
+    if abs(sc - 100.0) < 1e-6:
         for threshold, gpa in _PERCENT_TO_GPA_4:
-            if value >= threshold:
+            if val >= threshold:
                 return gpa
         return 1.0
     # unknown scale -> linear, safest reasonable assumption
-    return round(min(value / scale * 4.0, 4.0), 2)
+    return round(min(val / sc * 4.0, 4.0), 2)
 
 
 def parse_scale(text: str | None, default: float = 4.0) -> float:
@@ -59,8 +70,8 @@ def parse_scale(text: str | None, default: float = 4.0) -> float:
         return default
     m = re.search(r"(?:/\s*|on\s+(?:a\s+)?)(\d+(?:\.\d+)?)\s*(?:scale|gpa|point)?", text, re.I)
     if m:
-        val = float(m.group(1))
-        if any(abs(val - s) < 1e-6 for s in SUPPORTED_SCALES):
+        val = _finite_float(m.group(1))
+        if val is not None and any(abs(val - s) < 1e-6 for s in SUPPORTED_SCALES):
             return val
     if "%" in text:
         return 100.0
@@ -95,8 +106,10 @@ def degree_level(degree: str | None) -> str | None:
     if key in _DEGREE_ALIASES:
         return _DEGREE_ALIASES[key]
     for level, tokens in _DEGREE_LEVELS.items():
-        if any(tok == key or tok in key for tok in tokens):
-            return level.capitalize()
+        for tok in tokens:
+            pat = r"(?<!\w)" + re.escape(tok.rstrip(".")) + r"(?!\w)"
+            if re.search(pat, key):
+                return level.capitalize()
     return None
 
 
@@ -124,7 +137,6 @@ def text_similarity(a: str | None, b: str | None) -> float:
     inter = ta & tb
     union = ta | tb
     base = len(inter) / len(union)
-    # substring credit, e.g. "computerscience" vs "computer science"
     na = "".join(sorted(ta))
     nb = "".join(sorted(tb))
     if na in nb or nb in na:
@@ -152,7 +164,7 @@ def field_match(student_field: str | None, accepted_fields: list[str] | str | No
     if best >= 0.6:
         return True, best
     if best >= 0.3:
-        return None, best          # related field -> needs human/uni confirmation
+        return None, best
     return False, best
 
 
@@ -169,17 +181,18 @@ CURRENCY_SYMBOLS = {"€": "EUR", "$": "USD", "£": "GBP", "₨": "PKR", "Rs": "
 
 
 def convert(amount: float | None, from_currency: str | None = "EUR", to_currency: str | None = "EUR") -> float | None:
-    if amount is None:
+    amt = _finite_float(amount)
+    if amt is None:
         return None
     f = (from_currency or "EUR").upper()
     t = (to_currency or "EUR").upper()
     if f == t:
-        return round(float(amount), 2)
+        return round(amt, 2)
     rf = EUR_RATES.get(f)
     rt = EUR_RATES.get(t)
     if not rf or not rt:
-        return round(float(amount), 2)      # unknown currency -> compare nominally
-    return round(float(amount) * rf / rt, 2)
+        return None
+    return round(amt * rf / rt, 2)
 
 
 # --------------------------------------------------------------------------- dates
@@ -204,9 +217,6 @@ def parse_iso_date(text: str | None):
     return None
 
 # --------------------------------------------------------------------------- field affinity
-#: Fields within a cluster are considered academically adjacent. This is what lets
-#: an "MS Computer Science" search also surface Artificial Intelligence and Data
-#: Science programmes instead of dropping them at the recall stage.
 FIELD_CLUSTERS: list[list[str]] = [
     ["computer science", "informatics", "artificial intelligence", "machine learning",
      "data science", "data analytics", "software engineering", "cybersecurity",
@@ -254,10 +264,8 @@ def field_affinity(a: str | None, b: str | None) -> float:
     return sim
 
 # --------------------------------------------------------------------------- intakes
-#: Season equivalence: German "Wintersemester" starts in October (autumn/fall),
-#: "Sommersemester" in April (spring). Sweden/Finland use "Autumn".
 _INTAKE_GROUPS = {
-    "fall": {"fall", "autumn", "winter"},      # winter-semester = October start
+    "fall": {"fall", "autumn", "winter"},
     "autumn": {"fall", "autumn", "winter"},
     "winter": {"fall", "autumn", "winter"},
     "spring": {"spring", "summer"},

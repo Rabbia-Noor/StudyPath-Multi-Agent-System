@@ -13,6 +13,8 @@ Meeting minimum requirements is NOT a prediction of admission.
 """
 from __future__ import annotations
 
+import math
+import re
 from typing import Any
 
 from app.domain.normalize import (
@@ -23,6 +25,30 @@ from app.domain.normalize import (
 )
 
 PASS, FAIL, UNKNOWN, NOT_REQUIRED = "pass", "fail", "unknown", "not_required"
+
+_ALT_ENGLISH_TEST_RE = re.compile(
+    r"\b(duolingo|linguaskill|pte|pearson|toeic|cambridge|fce|cae|cpe|"
+    r"password|english\s+proficiency|cefr)\b",
+    re.I,
+)
+
+_ALT_PROFILE_KEYS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("pte", re.compile(r"\b(pte|pearson)\b", re.I)),
+    ("duolingo", re.compile(r"\bduolingo\b", re.I)),
+    ("toeic", re.compile(r"\btoeic\b", re.I)),
+    ("linguaskill", re.compile(r"\blinguaskill\b", re.I)),
+    ("cambridge", re.compile(r"\b(cambridge|fce|cae|cpe)\b", re.I)),
+)
+
+
+def _to_finite_float(value: Any) -> float | None:
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return None
+    return num if math.isfinite(num) else None
 
 
 def _check(kind: str, label: str, required: bool, status: str,
@@ -39,14 +65,18 @@ def _check(kind: str, label: str, required: bool, status: str,
 
 # --------------------------------------------------------------------------- individual checks
 def _check_cgpa(student: dict, req: dict, required: bool) -> dict[str, Any]:
-    min_val = req.get("numeric_value")
+    min_val = _to_finite_float(req.get("numeric_value"))
     label = req.get("label") or "Minimum CGPA"
     if min_val is None:
         return _check("min_cgpa", label, required, UNKNOWN, detail="Published CGPA threshold not extracted")
     req_scale = parse_scale(req.get("value"), default=4.0)
-    req_gpa4 = to_gpa4(min_val, req_scale) or min_val
+    req_gpa4 = to_gpa4(min_val, req_scale)
+    if req_gpa4 is None:
+        req_gpa4 = min_val
 
-    student_gpa4 = to_gpa4(student.get("cgpa"), student.get("cgpa_scale") or 4.0)
+    student_cgpa = _to_finite_float(student.get("cgpa"))
+    student_scale = _to_finite_float(student.get("cgpa_scale")) or 4.0
+    student_gpa4 = to_gpa4(student_cgpa, student_scale) if student_cgpa is not None else None
     if student_gpa4 is None:
         return _check("min_cgpa", label, required, UNKNOWN,
                       required_value=f"{min_val} / {req_scale}",
@@ -54,12 +84,12 @@ def _check_cgpa(student: dict, req: dict, required: bool) -> dict[str, Any]:
 
     ok = student_gpa4 >= req_gpa4 - 1e-9
     detail = None
-    if (student.get("cgpa_scale") or 4.0) != req_scale:
-        detail = (f"Compared after converting your CGPA ({student.get('cgpa')}/{student.get('cgpa_scale')}) "
+    if student_scale != req_scale:
+        detail = (f"Compared after converting your CGPA ({student_cgpa}/{student_scale}) "
                   f"to an approximate 4.0 scale ({student_gpa4}).")
     return _check(
         "min_cgpa", label, required, PASS if ok else FAIL,
-        student_value=f"{student.get('cgpa')}/{student.get('cgpa_scale')} (≈{student_gpa4} on 4.0 scale)",
+        student_value=f"{student_cgpa}/{student_scale} (≈{student_gpa4} on 4.0 scale)",
         required_value=f"{min_val} / {req_scale}",
         detail=detail,
     )
@@ -76,7 +106,6 @@ def _check_degree(student: dict, req: dict, required: bool) -> dict[str, Any]:
 
     accepted_levels = {degree_level(a) for a in accepted_list} - {None}
     if not accepted_levels:
-        # not degree-level words, treat as field names
         ok, conf = field_match(student.get("major"), accepted_list)
         status = PASS if ok else (UNKNOWN if ok is None else FAIL)
         return _check("required_degree", label, required, status,
@@ -103,14 +132,14 @@ def _check_field(student: dict, req: dict, required: bool) -> dict[str, Any]:
 
 def _check_language(student: dict, req: dict, required: bool, kind: str) -> dict[str, Any]:
     """Single-test check. Used for display and inside the English group."""
-    min_val = req.get("numeric_value")
+    min_val = _to_finite_float(req.get("numeric_value"))
     label = req.get("label") or ("IELTS" if kind == "ielts" else "TOEFL")
     if min_val is None:
         return _check(kind, label, required, UNKNOWN, detail="Published threshold not extracted")
 
-    score = student.get(kind)
+    score = _to_finite_float(student.get(kind))
     if score is not None:
-        ok = float(score) >= float(min_val)
+        ok = score >= min_val - 1e-9
         return _check(kind, label, required, PASS if ok else FAIL,
                       student_value=f"{score}", required_value=f"{min_val}")
     return _check(kind, label, required, UNKNOWN, required_value=f"{min_val}",
@@ -118,9 +147,7 @@ def _check_language(student: dict, req: dict, required: bool, kind: str) -> dict
 
 
 def _english_group_checks(student: dict, rows: list[dict]) -> list[dict[str, Any]]:
-    """Universities usually accept IELTS *or* TOEFL — they are alternatives, not
-    two separate obligations. Evaluate the group as a logical OR so a student with
-    IELTS 6.5 is not marked 'pending' merely because they have no TOEFL score."""
+    """Evaluate IELTS/TOEFL as a logical OR group."""
     per_test = [_check_language(student, r, True, (r.get("kind") or "").lower()) for r in rows]
     if not per_test:
         return []
@@ -131,8 +158,6 @@ def _english_group_checks(student: dict, rows: list[dict]) -> list[dict[str, Any
     if any(c["status"] == PASS for c in per_test):
         status, detail = PASS, "At least one accepted English test is satisfied"
     elif below and absent:
-        # a score is recorded but too low, and an alternative test has not been taken yet —
-        # the requirement can still be satisfied, so this is NOT a hard failure.
         status = UNKNOWN
         got = ", ".join(f"{c['kind'].upper()} {c['student_value']} (needs {c['required_value']})"
                         for c in below)
@@ -162,7 +187,6 @@ def _english_group_checks(student: dict, rows: list[dict]) -> list[dict[str, Any
         detail=detail,
     )
 
-    # informational per-test rows (do not count toward the mandatory tally)
     informational = [
         {**c, "required": False, "informational": True, "label": f"{c['kind'].upper()} option"}
         for c in per_test
@@ -172,17 +196,38 @@ def _english_group_checks(student: dict, rows: list[dict]) -> list[dict[str, Any
 
 def _check_numeric(student_key: str, student: dict, req: dict, required: bool,
                    kind: str, unit: str = "") -> dict[str, Any]:
-    min_val = req.get("numeric_value")
+    min_val = _to_finite_float(req.get("numeric_value"))
     label = req.get("label") or kind.replace("_", " ").title()
-    student_val = student.get(student_key)
+    student_val = _to_finite_float(student.get(student_key))
     if min_val is None:
         return _check(kind, label, required, UNKNOWN, detail="Published threshold not extracted")
     if student_val is None:
         return _check(kind, label, required, UNKNOWN, required_value=f"{min_val}{unit}",
                       detail="Not in your profile yet")
-    ok = float(student_val) >= float(min_val)
+    ok = student_val >= min_val - 1e-9
     return _check(kind, label, required, PASS if ok else FAIL,
                   student_value=f"{student_val}{unit}", required_value=f"{min_val}{unit}")
+
+
+def _match_alt_profile_score(student: dict, req: dict, row: dict[str, Any]) -> bool:
+    """If the student has a finite numeric score for an alternative English test, evaluate it."""
+    min_val = _to_finite_float(req.get("numeric_value"))
+    if min_val is None:
+        return False
+    text = f"{req.get('kind') or ''} {req.get('label') or ''} {req.get('value') or ''}"
+    for key, pattern in _ALT_PROFILE_KEYS:
+        if pattern.search(text):
+            score = _to_finite_float(student.get(key))
+            if score is not None:
+                ok = score >= min_val - 1e-9
+                row["student_value"] = f"{score}"
+                row["status"] = PASS if ok else FAIL
+                row["detail"] = (
+                    f"{key.upper()} {score} meets {min_val}"
+                    if ok else f"{key.upper()} {score} is below {min_val}"
+                )
+                return True
+    return False
 
 
 # --------------------------------------------------------------------------- engine
@@ -194,28 +239,20 @@ _PROCESS_KEYWORDS = (
 
 
 def _is_process_requirement(label: str) -> bool:
-    """True when a requirement is an application-process step rather than an
-    eligibility criterion that can be checked against a student profile."""
     low = (label or "").lower()
     return any(k in low for k in _PROCESS_KEYWORDS)
 
 
 def evaluate(student: dict[str, Any], program: dict[str, Any]) -> dict[str, Any]:
-    """Evaluate a profile against a program's requirement set.
-
-    `student`  : dict with keys degree, major, cgpa, cgpa_scale, ielts, toefl, gre,
-                 gmat, work_experience_years, research_experience
-    `program`  : dict with key `requirements` = list of requirement dicts
-                 {kind, label, value, numeric_value, priority}
-    """
     requirements = program.get("requirements") or []
     checks: list[dict[str, Any]] = []
+    alt_english_rows: list[dict[str, Any]] = []
 
     english_rows: list[dict] = []
     for req in requirements:
         kind = (req.get("kind") or "other").lower()
         if kind in ("ielts", "toefl"):
-            english_rows.append(req)          # evaluated together as one OR-group
+            english_rows.append(req)
             continue
 
         required = (req.get("priority") or "mandatory").lower() == "mandatory"
@@ -240,28 +277,39 @@ def evaluate(student: dict[str, Any], program: dict[str, Any]) -> dict[str, Any]
         else:
             label = req.get("label") or kind
             if _is_process_requirement(label):
-                # Administrative/application-process step (Uni-Assist pre-check, aptitude
-                # assessment, interview, document verification...). It cannot be evaluated
-                # from a profile and it is not an eligibility criterion — Agent 2 turns it
-                # into a checklist item / task instead of blocking the match here.
                 row = _check(kind, label, False, UNKNOWN, required_value=req.get("value"),
                              detail="Application-process step — handled in your application plan, "
                                     "does not affect eligibility")
                 row["process"] = True
+                checks.append(row)
+            elif not required and _ALT_ENGLISH_TEST_RE.search(f"{kind} {label} {req.get('value') or ''}"):
+                row = _check(kind, label, False, UNKNOWN,
+                             required_value=req.get("value"),
+                             detail="Alternative English option — not needed if primary test is met")
+                row["informational"] = True
+                _match_alt_profile_score(student, req, row)
+                alt_english_rows.append(row)
                 checks.append(row)
             else:
                 checks.append(_check(kind, label, required, UNKNOWN,
                                      required_value=req.get("value"),
                                      detail="Cannot be verified from your profile — check the official page"))
 
-    # IELTS and TOEFL are alternative routes to the same requirement.
+    english_passed = False
     if english_rows:
         group_required = any((r.get("priority") or "mandatory").lower() == "mandatory"
                              for r in english_rows)
         group_checks = _english_group_checks(student, english_rows)
         if not group_required:
             group_checks[0]["required"] = False
+        english_passed = group_checks[0]["status"] == PASS
         checks.extend(group_checks)
+
+    if english_passed:
+        for row in alt_english_rows:
+            if row["status"] != PASS:
+                row["status"] = NOT_REQUIRED
+                row["detail"] = "Alternative accepted — already satisfied by your primary English test"
 
     mandatory = [c for c in checks if c["required"]]
     fails = [c for c in mandatory if c["status"] == FAIL]
@@ -272,14 +320,15 @@ def evaluate(student: dict[str, Any], program: dict[str, Any]) -> dict[str, Any]
     elif unknowns:
         eligibility = "potentially_eligible"
     elif not mandatory:
-        eligibility = "potentially_eligible"   # nothing published -> cannot confirm
+        eligibility = "potentially_eligible"
     else:
         eligibility = "eligible"
 
     missing_info = [c["label"] for c in mandatory if c["status"] == UNKNOWN]
     failed = [c["label"] for c in mandatory if c["status"] == FAIL]
     preferred_gaps = [c["label"] for c in checks
-                      if not c["required"] and not c.get("process") and c["status"] in (FAIL, UNKNOWN)]
+                      if not c["required"] and not c.get("process") and not c.get("informational")
+                      and c["status"] in (FAIL, UNKNOWN)]
     process_steps = [c["label"] for c in checks if c.get("process")]
 
     return {

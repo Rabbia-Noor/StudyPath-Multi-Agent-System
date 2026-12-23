@@ -1,11 +1,14 @@
 """Find Universities — the search page: profile summary, optional instructions, filters."""
 from __future__ import annotations
-from app.frontend.views.profile_view import COUNTRIES
+
 import streamlit as st
 
 from app.frontend import session
 from app.frontend.api_client import Api, ApiError
 from app.frontend.components import ui
+
+# Restricted to the 3 supported countries in the UI
+COUNTRIES = ["United Kingdom", "Germany", "Italy"]
 
 SAMPLES = {
     "Germany + Italy, MS CS, €5,000": (
@@ -13,16 +16,20 @@ SAMPLES = {
         "Computer Science in Germany or Italy. My budget is around €5,000 per year, and I prefer "
         "universities offering scholarships."
     ),
-    "Fully funded, any European country": (
-        "I want a fully funded master's in Artificial Intelligence or Data Science anywhere in "
-        "Europe. I am willing to consider universities up to €7,000 if they offer a strong "
-        "scholarship. I prefer public universities."
+    "UK + Germany, AI / Data Science": (
+        "I want a master's in Artificial Intelligence or Data Science in the United Kingdom "
+        "or Germany. I prefer universities offering strong scholarships or affordable fees."
     ),
-    "Low budget, Poland": (
-        "Looking for an affordable MSc in Computer Science in Poland. My budget is under €3,500 "
-        "per year and I need scholarship options."
+    "UK + Italy + Germany, MS CS": (
+        "Looking for an MSc in Computer Science across the United Kingdom, Germany, and Italy. "
+        "Please include scholarship options and verify all requirements from official pages."
     ),
 }
+
+
+def _detect_countries_from_text(text: str) -> list[str]:
+    low = (text or "").lower()
+    return [c for c in COUNTRIES if c.lower() in low]
 
 
 def render(api: Api) -> None:
@@ -38,13 +45,10 @@ def render(api: Api) -> None:
         st.error(exc.message)
         return
 
-    # the profile bundle is authoritative for this page; the shared session copy
-    # is kept in sync by `session.apply_profile_bundle` on every save
     profile = bundle.get("profile") or session.profile()
     prefs = bundle.get("preferences") or session.preferences()
     completion = bundle.get("completion") or session.completion()
 
-    # ---- guard: minimal profile
     if not profile.get("cgpa") or not profile.get("major"):
         st.markdown(
             '<div class="sp-card" style="border-left:3px solid #b7791f">'
@@ -59,7 +63,6 @@ def render(api: Api) -> None:
             st.rerun()
         st.write("")
 
-    # ---- what the search will use
     st.markdown('<div class="sp-h2">What your search will use</div>', unsafe_allow_html=True)
     c1, c2, c3 = st.columns(3)
     with c1:
@@ -88,7 +91,6 @@ def render(api: Api) -> None:
     if completion.get("percent", 0) < 60:
         st.caption(f"Profile is {completion.get('percent', 0)}% complete — results improve with more detail.")
 
-    # ---- custom instructions
     st.markdown('<div class="sp-h2">Custom instructions <span class="sp-muted" style="font-weight:400">(optional)</span></div>',
                 unsafe_allow_html=True)
 
@@ -107,14 +109,13 @@ def render(api: Api) -> None:
         "Describe your goals in your own words",
         value=default_prompt, height=130,
         placeholder=("e.g. I want to pursue an MS in Artificial Intelligence or Computer Science in "
-                     "Germany or Italy. I prefer public universities with low tuition fees and need "
-                     "scholarship opportunities. I would like to apply for the Fall 2027 intake."),
+                     "the United Kingdom, Germany, or Italy. I prefer universities with low tuition "
+                     "fees and scholarship opportunities."),
         label_visibility="collapsed",
     )
     st.caption("Conflicts with your saved profile (for example a different budget) are detected and "
                "reported — your instructions take precedence for this search only.")
 
-    # ---- filters
     with st.expander("Advanced filters (override your profile for this search only)"):
         f1, f2, f3, f4 = st.columns(4)
         with f1:
@@ -127,7 +128,10 @@ def render(api: Api) -> None:
             levels = meta.get("degree_levels") or ["Masters"]
             override_degree = st.selectbox("Degree level", ["(use profile)"] + levels, key="ov_degree")
         with f3:
-            fields = ["(use profile)"] + (meta.get("fields") or [])
+            fields = ["(use profile)"] + (meta.get("fields") or [
+                "Computer Science", "Data Science", "Artificial Intelligence",
+                "Electrical Engineering", "Business Administration",
+            ])
             override_field = st.selectbox("Field", fields, key="ov_field")
         with f4:
             override_budget = st.number_input(
@@ -159,7 +163,7 @@ def render(api: Api) -> None:
             "include_not_eligible": include_not_eligible,
             "limit": limit,
         }
-        with st.spinner("Searching programmes and checking your eligibility…"):
+        with st.spinner("Agent researching official pages and matching your profile…"):
             try:
                 result = api.search(payload)
                 st.session_state["last_search"] = result
