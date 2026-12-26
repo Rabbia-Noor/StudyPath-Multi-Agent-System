@@ -10,15 +10,23 @@ What lives where
   ``{user, profile, preferences, completion}``.
 * ``st.session_state["user"]``    — kept as a mirror of ``account["user"]`` for
   older code paths.
+* browser cookie ``studypath_token`` — a copy of the JWT so the login survives
+  a page refresh (``st.session_state`` is wiped on every refresh).
 
 Source of truth is the database: login/register return the bundle, and
 :func:`refresh` re-reads it from ``GET /api/auth/account`` at the top of every
 page render. That is what makes the details consistent across pages and across
 sessions — nothing is only kept in `session_state`.
+
+Surviving a refresh
+-------------------
+Login saves the token in a cookie (:func:`adopt_login`). On the next page load
+:func:`restore_from_cookie` reads it back, and the API call validates it. An
+expired or invalid token is discarded and the student sees the login page.
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Callable
 
 import streamlit as st
 
@@ -26,6 +34,25 @@ from app.frontend.api_client import Api, ApiError
 
 _ACCOUNT_KEY = "account"
 _USER_KEY = "user"
+
+_COOKIE = "studypath_token"
+_COOKIE_MAX_AGE = 60 * 60 * 24 * 7   # seconds; keep this <= your JWT lifetime
+
+def _run_js(js: str) -> None:
+    try:
+        st.iframe(f"<script>{js}</script>", height=1)
+    except Exception:
+        pass
+
+
+def _save_cookie(tok: str) -> None:
+    _run_js(f"window.parent.document.cookie="
+            f"'{_COOKIE}={tok}; max-age={_COOKIE_MAX_AGE}; path=/; SameSite=Lax';")
+
+
+def _drop_cookie() -> None:
+    _run_js(f"window.parent.document.cookie="
+            f"'{_COOKIE}=; max-age=0; path=/; SameSite=Lax';")
 
 
 # --------------------------------------------------------------------------- session state
@@ -50,9 +77,11 @@ def adopt_login(result: dict[str, Any]) -> dict[str, Any]:
     """Store what login/register returned (token + account bundle).
 
     Login and register already carry the account bundle, so `refresh` is only
-    needed when it is missing.
+    needed when it is missing. The token is also saved in a browser cookie so
+    the student stays signed in after a page refresh.
     """
     st.session_state["token"] = result["access_token"]
+    _save_cookie(result["access_token"])
     account = result.get("account")
     if isinstance(account, dict) and account.get("user"):
         return _store(account)
@@ -65,9 +94,34 @@ def adopt_login(result: dict[str, Any]) -> dict[str, Any]:
 
 
 def clear() -> None:
+    """Sign out: forget the token everywhere, including the browser cookie."""
     st.session_state.pop("token", None)
     st.session_state.pop(_ACCOUNT_KEY, None)
     st.session_state.pop(_USER_KEY, None)
+    _drop_cookie()
+
+
+def restore_from_cookie(make_api: Callable[[], Api]) -> bool:
+    """If the browser still holds a valid token, sign the student back in.
+
+    Call once per run from `streamlit_app.main`, before deciding whether to show
+    the login page. `make_api` builds the API client; it is called AFTER the
+    token is placed in session state so the request carries it.
+    """
+    if is_signed_in():
+        return True
+    saved = st.context.cookies.get(_COOKIE)      # sent by the browser with the page request
+    if not saved or not isinstance(saved, str):
+        return False
+    st.session_state["token"] = saved
+    err = safe_refresh(make_api())               # GET /api/auth/account validates the JWT
+    if err is not None:                          # expired / invalid / rejected
+        st.session_state.pop("token", None)
+        st.session_state.pop(_ACCOUNT_KEY, None)
+        st.session_state.pop(_USER_KEY, None)
+        _drop_cookie()
+        return False
+    return True
 
 
 # --------------------------------------------------------------------------- reads
@@ -132,6 +186,7 @@ def apply_login_result(result: dict[str, Any]) -> dict[str, Any]:
     """After PATCH /auth/me or a profile write, adopt the fresh server state."""
     if result.get("access_token"):
         st.session_state["token"] = result["access_token"]
+        _save_cookie(result["access_token"])   # keep the cookie in step with a renewed token
     account_block = result.get("account")
     if isinstance(account_block, dict) and account_block.get("user"):
         return _store(account_block)

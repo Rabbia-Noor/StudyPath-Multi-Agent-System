@@ -13,6 +13,8 @@ from __future__ import annotations
 import os
 import sys
 from pathlib import Path
+import time     
+from app.frontend import session, theme  
 
 # --- import bootstrap -------------------------------------------------------
 # This file is executed by `streamlit run`, which puts the script's own
@@ -110,11 +112,10 @@ def _reset_scroll() -> None:
     except Exception:  # noqa: BLE001 - cosmetic only; never break sign-in over it
         pass
 
-
 def logout() -> None:
-    st.session_state.pop("token", None)
-    st.session_state.pop("user", None)
+    session.clear()                  # token, account, user AND the browser cookie
     st.query_params.clear()
+    time.sleep(0.6)                  # let the browser delete the cookie
     st.rerun()
 
 
@@ -329,8 +330,9 @@ def render_landing() -> None:
                     if submitted:
                         try:
                             result = api().login(email.strip(), password)
-                            st.session_state["token"] = result["access_token"]
+                            session.adopt_login(result)              # writes the cookie
                             st.session_state["user"] = result["user"]
+                            time.sleep(0.6)                          # <-- the pause goes HERE, before go()
                             go("dashboard")
                         except ApiError as exc:
                             st.error(exc.message)
@@ -350,8 +352,9 @@ def render_landing() -> None:
                         else:
                             try:
                                 result = api().register(full_name.strip(), email_r.strip(), password_r)
-                                st.session_state["token"] = result["access_token"]
+                                session.adopt_login(result)
                                 st.session_state["user"] = result["user"]
+                                time.sleep(0.6)
                                 go("profile")
                             except ApiError as exc:
                                 st.error(exc.message)
@@ -433,8 +436,8 @@ def render_page(page: str) -> None:
         if exc.status == 401:
             logout()
 
-
 def main() -> None:
+    session.restore_from_cookie(api)
     if not st.session_state.get("token"):
         render_landing()
         return
