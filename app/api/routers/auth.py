@@ -24,6 +24,7 @@ from app.schemas import (
 )
 from app.services import users as users_svc
 from app.services.security import create_access_token
+from app.services.users import DataValidationError
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -32,6 +33,8 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 def register(payload: RegisterIn, db: Session = Depends(get_db)) -> TokenOut:
     try:
         user = users_svc.register_user(db, payload.full_name, payload.email, payload.password)
+    except DataValidationError as exc:          # must come BEFORE ValueError (it is a subclass)
+        raise HTTPException(422, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(409, "Email is already registered") from exc
     token = create_access_token(user.id, user.email, user.role)
@@ -82,6 +85,8 @@ def update_me(payload: AccountUpdateIn, user: User = Depends(current_user),
     """
     try:
         updated = users_svc.update_account(db, user, payload.model_dump(exclude_unset=True))
+    except DataValidationError as exc:
+        raise HTTPException(422, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(409, "Email is already registered") from exc
     token = create_access_token(updated.id, updated.email, updated.role)
@@ -92,12 +97,14 @@ def update_me(payload: AccountUpdateIn, user: User = Depends(current_user),
 @router.post("/password", status_code=204)
 def change_password(payload: PasswordChangeIn, user: User = Depends(current_user),
                     db: Session = Depends(get_db)) -> None:
-    new_password = payload.new_password.strip()
-    if len(new_password) < 6:
-        raise HTTPException(422, "New password must be at least 6 characters")
-    if new_password == payload.current_password:
-        raise HTTPException(422, "New password must be different from the current one")
-    if not users_svc.change_password(db, user, payload.current_password, new_password):
+    # Length, blank and "must differ" rules live in PasswordChangeIn. The password is used
+    # exactly as typed -- never strip it, or the stored value stops matching what they enter.
+    try:
+        changed = users_svc.change_password(db, user, payload.current_password,
+                                            payload.new_password)
+    except DataValidationError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    if not changed:
         raise HTTPException(401, "Current password is incorrect")
 
 
@@ -148,7 +155,10 @@ def put_profile(payload: ProfileIn, user: User = Depends(current_user),
                 db: Session = Depends(get_db)) -> ProfileBundle:
     # exclude_unset is important: the UI saves one tab at a time and a field
     # that is absent from the body must keep its stored value (see ProfileIn).
-    users_svc.update_profile(db, user.id, payload.model_dump(exclude_unset=True))
+    try:
+        users_svc.update_profile(db, user.id, payload.model_dump(exclude_unset=True))
+    except DataValidationError as exc:
+        raise HTTPException(422, str(exc)) from exc
     return _bundle(db, user)
 
 
@@ -156,7 +166,10 @@ def put_profile(payload: ProfileIn, user: User = Depends(current_user),
 def put_preferences(payload: PreferenceIn, user: User = Depends(current_user),
                     db: Session = Depends(get_db)) -> ProfileBundle:
     # `needs_funding=False` is a real boolean, so only *unset* keys are dropped.
-    users_svc.update_preferences(db, user.id, payload.model_dump(exclude_unset=True))
+    try:
+        users_svc.update_preferences(db, user.id, payload.model_dump(exclude_unset=True))
+    except DataValidationError as exc:
+        raise HTTPException(422, str(exc)) from exc
     return _bundle(db, user)
 
 

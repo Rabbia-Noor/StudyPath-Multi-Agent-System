@@ -1,10 +1,35 @@
 """Pydantic schemas — API contracts and the shared LangGraph state shape."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Literal, TypedDict
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+
+#: Shared password rule: one place, so register and change-password can never drift apart.
+MIN_PASSWORD_LENGTH = 8
+
+
+def _strip(v: Any) -> Any:
+    """Trim surrounding whitespace on text input ('  Ali ' -> 'Ali'); leave other types alone."""
+    return v.strip() if isinstance(v, str) else v
+
+
+def _check_password_strength(v: str) -> str:
+    if not v.strip():
+        raise ValueError("password must not be blank")
+    return v
+
+
+def _iso_date_or_none(v: str | None, *, name: str) -> str | None:
+    """Accept '' / None as 'not set'; otherwise require a real calendar date YYYY-MM-DD."""
+    if v in (None, ""):
+        return None
+    try:
+        datetime.strptime(v, "%Y-%m-%d")
+    except ValueError as exc:
+        raise ValueError(f"{name} must be an ISO date (YYYY-MM-DD)") from exc
+    return v
 
 Eligibility = Literal["eligible", "potentially_eligible", "not_eligible"]
 Bucket = Literal["ambitious", "target", "safer", "excluded"]
@@ -25,17 +50,31 @@ ApplicationStatus = Literal[
 class RegisterIn(BaseModel):
     full_name: str = Field(min_length=2, max_length=160)
     email: EmailStr
-    password: str = Field(min_length=6, max_length=128)
+    password: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=128)
+
+    # runs BEFORE min_length, so "  A " (1 real character) is rejected, not accepted
+    _trim_name = field_validator("full_name", mode="before")(_strip)
+    _password_not_blank = field_validator("password")(_check_password_strength)
 
 
 class LoginIn(BaseModel):
     email: EmailStr
-    password: str
+    # max_length stops someone sending a 10 MB "password" to burn hashing time.
+    # No minimum on purpose: old accounts created under the 6-character rule must still sign in.
+    password: str = Field(min_length=1, max_length=128)
 
 
 class PasswordChangeIn(BaseModel):
     current_password: str = Field(min_length=1, max_length=128)
-    new_password: str = Field(min_length=6, max_length=128)
+    new_password: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=128)
+
+    _password_not_blank = field_validator("new_password")(_check_password_strength)
+
+    @model_validator(mode="after")
+    def _must_differ(self) -> "PasswordChangeIn":
+        if self.current_password == self.new_password:
+            raise ValueError("new password must be different from the current one")
+        return self
 
 
 class AccountUpdateIn(BaseModel):
@@ -48,15 +87,24 @@ class AccountUpdateIn(BaseModel):
     date_of_birth: str | None = Field(default=None, max_length=20)
     preferred_language: str | None = Field(default=None, max_length=40)
 
+    _trim_text = field_validator("full_name", "phone", "country", "preferred_language",
+                                 mode="before")(_strip)
+
+    @field_validator("phone")
+    @classmethod
+    def _phone_looks_like_a_phone(cls, v: str | None) -> str | None:
+        if v and not all(ch.isdigit() or ch in "+-() ." for ch in v):
+            raise ValueError("phone may contain only digits, spaces and + - ( ) .")
+        return v
+
     @field_validator("date_of_birth")
     @classmethod
     def _dob_iso_or_none(cls, v: str | None) -> str | None:
-        if v in (None, ""):
-            return None
-        try:
-            datetime.strptime(v, "%Y-%m-%d")
-        except ValueError as exc:
-            raise ValueError("date_of_birth must be an ISO date (YYYY-MM-DD)") from exc
+        v = _iso_date_or_none(_strip(v), name="date_of_birth")
+        if v is not None:
+            born = datetime.strptime(v, "%Y-%m-%d").date()
+            if born > date.today() or born.year < 1900:
+                raise ValueError("date_of_birth is not a believable date")
         return v
 
 
@@ -102,28 +150,36 @@ class ProfileIn(BaseModel):
     Clearing a field is still possible -- send it explicitly as ``null``.
     """
 
-    degree: str | None = None
-    major: str | None = None
-    university_name: str | None = None
-    cgpa: float | None = Field(default=None, ge=0)
-    cgpa_scale: float = Field(default=4.0, gt=0)
-    graduation_year: int | None = None
-    specialization: str | None = None
+    degree: str | None = Field(default=None, max_length=60)
+    major: str | None = Field(default=None, max_length=160)
+    university_name: str | None = Field(default=None, max_length=200)
+    cgpa: float | None = Field(default=None, ge=0, le=100)
+    # No default on purpose. A default of 4.0 would make "I only sent my CGPA" look like
+    # "my scale is 4.0", and the cross-check below would wrongly reject a 10-point CGPA.
+    # The service layer checks the CGPA against the *stored* scale when this is absent.
+    cgpa_scale: float | None = Field(default=None, gt=0, le=100)
+    graduation_year: int | None = Field(default=None, ge=1980, le=2040)
+    specialization: str | None = Field(default=None, max_length=160)
     ielts: float | None = Field(default=None, ge=0, le=9)
     toefl: int | None = Field(default=None, ge=0, le=120)
-    other_language_test: str | None = None
-    gre: int | None = None
-    gmat: int | None = None
+    other_language_test: str | None = Field(default=None, max_length=120)
+    gre: int | None = Field(default=None, ge=0, le=340)
+    gmat: int | None = Field(default=None, ge=0, le=805)
     work_experience_years: float | None = Field(default=None, ge=0, le=60)
-    research_experience: str | None = None
-    custom_instructions: str | None = None
+    research_experience: str | None = Field(default=None, max_length=2000)
+    custom_instructions: str | None = Field(default=None, max_length=2000)
 
-    @field_validator("cgpa")
-    @classmethod
-    def _cgpa_positive(cls, v: float | None) -> float | None:
-        if v is not None and v < 0:
-            raise ValueError("cgpa must be >= 0")
-        return v
+    _trim_text = field_validator(
+        "degree", "major", "university_name", "specialization", "other_language_test",
+        mode="before")(_strip)
+
+    @model_validator(mode="after")
+    def _cgpa_fits_its_scale(self) -> "ProfileIn":
+        # Only when BOTH were sent in the same request. Otherwise users.update_profile
+        # validates against the stored row.
+        if self.cgpa is not None and self.cgpa_scale is not None and self.cgpa > self.cgpa_scale:
+            raise ValueError(f"cgpa {self.cgpa:g} is higher than its scale {self.cgpa_scale:g}")
+        return self
 
 
 class PreferenceIn(BaseModel):
@@ -133,17 +189,34 @@ class PreferenceIn(BaseModel):
     unless the request body actually mentions them.
     """
 
-    desired_degree: str | None = "Masters"
-    desired_field: str | None = None
-    preferred_countries: list[str] = Field(default_factory=list)
-    preferred_intake: str | None = "Flexible"
-    program_duration_years: float | None = None
-    study_mode: str | None = "On-campus"
+    # Every default is None. The old defaults ("Masters", "EUR", ...) were harmless only while
+    # every caller remembered `exclude_unset=True`; one plain `.model_dump()` would have silently
+    # reset a student's saved choices. The database supplies the real defaults for new rows.
+    # (`None` for currency / countries / needs_funding is ignored by the service, never stored.)
+    desired_degree: str | None = Field(default=None, max_length=60)
+    desired_field: str | None = Field(default=None, max_length=160)
+    preferred_countries: list[str] | None = Field(default=None, max_length=30)
+    preferred_intake: str | None = Field(default=None, max_length=40)
+    program_duration_years: float | None = Field(default=None, gt=0, le=10)
+    study_mode: str | None = Field(default=None, max_length=40)
     tuition_budget_annual: float | None = Field(default=None, ge=0)
-    currency: str = "EUR"
+    currency: str | None = Field(default=None, min_length=3, max_length=8)
     living_budget_annual: float | None = Field(default=None, ge=0)
-    scholarship_preference: str = "Any available funding"
-    needs_funding: bool = False
+    scholarship_preference: str | None = Field(default=None, max_length=40)
+    needs_funding: bool | None = None
+
+    _trim_text = field_validator("desired_degree", "desired_field", "preferred_intake",
+                                 "study_mode", "currency", mode="before")(_strip)
+
+    @field_validator("preferred_countries")
+    @classmethod
+    def _clean_countries(cls, v: list[str] | None) -> list[str] | None:
+        if v is None:
+            return None
+        cleaned = [c.strip() for c in v if isinstance(c, str) and c.strip()]
+        if any(len(c) > 80 for c in cleaned):
+            raise ValueError("country name too long")
+        return cleaned
 
 
 class ProfileOut(BaseModel):
@@ -204,14 +277,14 @@ class CompletionOut(BaseModel):
 
 # --------------------------------------------------------------------------- search
 class SearchRequest(BaseModel):
-    custom_instructions: str | None = None
-    override_countries: list[str] | None = None
+    custom_instructions: str | None = Field(default=None, max_length=2000)
+    override_countries: list[str] | None = Field(default=None, max_length=30)
     override_budget: float | None = Field(default=None, ge=0)
-    override_currency: str | None = None
-    override_field: str | None = None
-    override_degree: str | None = None
+    override_currency: str | None = Field(default=None, max_length=8)
+    override_field: str | None = Field(default=None, max_length=160)
+    override_degree: str | None = Field(default=None, max_length=60)
     include_not_eligible: bool = False
-    limit: int = 12
+    limit: int = Field(default=12, ge=1, le=50)
     use_llm: bool | None = None
 
 
@@ -269,9 +342,11 @@ class ProgramOut(BaseModel):
     application_portal: str | None = None
     official_program_url: str | None = None
     official_requirements_url: str | None = None
-    source_type: str = "official"
+    # Defaults say "we don't know", never "official / verified": a record that reaches the UI
+    # without these fields must not be presented as checked.
+    source_type: str = "unknown"
     last_verified: str | None = None
-    data_quality: str = "verified"
+    data_quality: str = "unverified"
     verification_note: str | None = None
 
 
@@ -318,8 +393,8 @@ class SearchResponse(BaseModel):
 
 # --------------------------------------------------------------------------- applications
 class ApplicationCreate(BaseModel):
-    program_id: str
-    intake: str | None = None
+    program_id: str = Field(min_length=1, max_length=64)
+    intake: str | None = Field(default=None, max_length=40)
 
 
 class TaskOut(BaseModel):
@@ -373,20 +448,25 @@ class ApplicationDetailOut(BaseModel):
 
 class ApplicationStatusIn(BaseModel):
     status: ApplicationStatus
-    notes: str | None = None
+    notes: str | None = Field(default=None, max_length=2000)
 
 
 class TaskUpdateIn(BaseModel):
     status: Literal["todo", "in_progress", "done"] | None = None
     due_date: str | None = None
-    title: str | None = None
-    description: str | None = None
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=2000)
+
+    @field_validator("due_date")
+    @classmethod
+    def _due_date_iso(cls, v: str | None) -> str | None:
+        return _iso_date_or_none(_strip(v), name="due_date")
 
 
 class ChecklistUpdateIn(BaseModel):
     status: Literal["missing", "uploaded", "needs_review", "not_applicable", "will_provide_later"]
-    note: str | None = None
-    document_id: str | None = None
+    note: str | None = Field(default=None, max_length=1000)
+    document_id: str | None = Field(default=None, max_length=64)
 
 
 # --------------------------------------------------------------------------- documents
@@ -443,7 +523,7 @@ class SopDraftOut(BaseModel):
 
 
 class SopSaveIn(BaseModel):
-    content: str
+    content: str = Field(max_length=30000)
     approved: bool = False
 
 
@@ -507,5 +587,6 @@ class ApplicationPlanState(TypedDict, total=False):
     trace: list[dict[str, Any]]
 
 
-UserOut.model_rebuild()
-ApplicationDetailOut.model_rebuild()
+# Models that mention classes defined further down are finished here, once every name exists.
+for _model in (UserOut, AccountOut, TokenOut, ApplicationDetailOut):
+    _model.model_rebuild()

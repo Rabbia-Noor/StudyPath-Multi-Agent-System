@@ -165,12 +165,12 @@ def render(api: Api) -> None:
         st.markdown('<div class="sp-h2">Change password</div>', unsafe_allow_html=True)
         with st.form("password_form"):
             current = st.text_input("Current password", type="password", key="set_pw_current")
-            new = st.text_input("New password (min 6 characters)", type="password",
+            new = st.text_input("New password (min 8 characters)", type="password",
                                 key="set_pw_new")
             confirm = st.text_input("Confirm new password", type="password", key="set_pw_confirm")
             if st.form_submit_button("Update password", type="primary"):
-                if len(new) < 6:
-                    st.error("New password must be at least 6 characters.")
+                if len(new) < 8:
+                    st.error("New password must be at least 8 characters.")
                 elif new != confirm:
                     st.error("The new password and confirmation do not match.")
                 elif new == current:

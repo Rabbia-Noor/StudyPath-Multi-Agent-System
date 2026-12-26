@@ -14,7 +14,6 @@ import os
 import sys
 from pathlib import Path
 import time     
-from app.frontend import session, theme  
 
 # --- import bootstrap -------------------------------------------------------
 # This file is executed by `streamlit run`, which puts the script's own
@@ -38,7 +37,7 @@ if _shadowed is not None and not hasattr(_shadowed, "__path__"):
 
 import streamlit as st  # noqa: E402
 
-from app.frontend import theme  # noqa: E402
+from app.frontend import session, theme  # noqa: E402  # noqa: E402
 from app.frontend.api_client import Api, ApiError  # noqa: E402
 
 st.set_page_config(
@@ -340,13 +339,13 @@ def render_landing() -> None:
                     with st.form("register_form"):
                         full_name = st.text_input("Full name", placeholder="Ayesha Khan")
                         email_r = st.text_input("Email", placeholder="you@example.com", key="reg_email")
-                        password_r = st.text_input("Password (min 6 characters)", type="password",
+                        password_r = st.text_input("Password (min 8 characters)", type="password",
                                                    placeholder="••••••••", key="reg_pw")
                         submitted_r = st.form_submit_button("Create account", type="primary",
                                                             use_container_width=True)
                     if submitted_r:
-                        if len(password_r) < 6:
-                            st.error("Password must be at least 6 characters.")
+                        if len(password_r) < 8:
+                            st.error("Password must be at least 8 characters.")
                         elif not full_name.strip() or "@" not in email_r:
                             st.error("Please enter your full name and a valid email address.")
                         else:
