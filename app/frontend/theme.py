@@ -65,8 +65,62 @@ html, body, [class*="css"], .stApp {{ font-family: {FONT}; }}
   color: var(--sp-ink);
 }}
 [data-testid="stHeader"] {{ background: transparent; height: 0; }}
-[data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stMainMenu"],
+/* Hide the toolbar chrome (menu, deploy) WITHOUT display:none on the toolbar itself.
+   Newer Streamlit renders the "open sidebar" arrow inside the header/toolbar, so
+   display:none on it made the arrow vanish and a collapsed sidebar could never be
+   reopened. `visibility` can be switched back on for a child; `display` cannot. */
+[data-testid="stToolbar"] {{ visibility: hidden; }}
+[data-testid="stDecoration"], [data-testid="stMainMenu"],
 [data-testid="stAppDeployButton"], .stAppDeployButton {{ display: none !important; }}
+
+/* ---------- sidebar open / close controls ----------
+   OPEN  : a labelled "Menu" button, so it is obvious it opens the navigation panel.
+   CLOSE : a labelled "Hide menu" button inside the sidebar.
+   (Selectors for both Streamlit generations are listed; Streamlit renamed them.) */
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stExpandSidebarButton"] {{
+  visibility: visible !important; display: flex !important; opacity: 1 !important;
+  position: fixed !important; top: .85rem; left: .85rem; z-index: 999999;
+}}
+[data-testid="stExpandSidebarButton"],
+[data-testid="stSidebarCollapsedControl"] button {{
+  display: inline-flex !important; align-items: center; gap: .5rem;
+  width: auto !important; height: 2.5rem !important; padding: 0 1.05rem 0 .8rem !important;
+  background: linear-gradient(180deg, #2f5b5e 0%, #204449 100%) !important;
+  border: 1px solid #1b3a3e !important; border-radius: 12px !important;
+  box-shadow: 0 10px 22px -12px rgba(4,20,32,.7), inset 0 1px 0 rgba(255,255,255,.18) !important;
+  cursor: pointer; transition: transform .15s ease, box-shadow .15s ease;
+}}
+[data-testid="stExpandSidebarButton"]:hover,
+[data-testid="stSidebarCollapsedControl"] button:hover {{
+  transform: translateY(-1px);
+  box-shadow: 0 14px 26px -12px rgba(4,20,32,.75), inset 0 1px 0 rgba(255,255,255,.22) !important;
+}}
+[data-testid="stExpandSidebarButton"] *,
+[data-testid="stSidebarCollapsedControl"] button * {{ color: #fff !important; fill: #fff !important; }}
+[data-testid="stExpandSidebarButton"]::after,
+[data-testid="stSidebarCollapsedControl"] button::after {{
+  content: "Open Menu"; font-size: .86rem; font-weight: 700; letter-spacing: .01em; color: #fff;
+}}
+/* while the sidebar is closed, keep page content clear of the floating button */
+.stApp:has([data-testid="stExpandSidebarButton"]) .block-container {{ padding-top: 4.4rem; }}
+
+/* close button inside the sidebar: a small labelled pill instead of a bare icon */
+[data-testid="stSidebarCollapseButton"],
+[data-testid="stSidebarCollapseButton"] button {{ opacity: 1 !important; visibility: visible !important; }}
+[data-testid="stSidebarCollapseButton"] button,
+button[data-testid="stSidebarCollapseButton"] {{
+  display: inline-flex !important; align-items: center; gap: .35rem;
+  width: auto !important; height: 2rem !important; padding: 0 .7rem !important;
+  background: rgba(134,185,177,.14) !important; border: 1px solid rgba(134,185,177,.32) !important;
+  border-radius: 9px !important; cursor: pointer;
+}}
+[data-testid="stSidebarCollapseButton"] button:hover,
+button[data-testid="stSidebarCollapseButton"]:hover {{ background: rgba(134,185,177,.26) !important; }}
+[data-testid="stSidebarCollapseButton"] button::after,
+button[data-testid="stSidebarCollapseButton"]::after {{
+  content: "Hide menu"; font-size: .74rem; font-weight: 650; color: #cfe6e3;
+}}
 .block-container {{ padding: 1.6rem 2.2rem 4rem; max-width: 1500px; }}
 footer, #MainMenu {{ visibility: hidden; }}
 /* the scroll-to-top helper is a 1px iframe; keep it out of the layout */

@@ -73,6 +73,7 @@ LANDING_CSS = """
    descendant of .st-key-lp and is therefore untouched. */
 .stApp:has(.st-key-lp) [data-testid="stSidebar"],
 .stApp:has(.st-key-lp) [data-testid="stSidebarCollapsedControl"],
+.stApp:has(.st-key-lp) [data-testid="stExpandSidebarButton"],
 .stApp:has(.st-key-lp) [data-testid="stSidebarNavCollapseIcon"] { display: none !important; }
 /* Streamlit's own fixed top bar sits above our sticky header and swallows the
    clicks on its buttons -- collapse it while the landing container exists. */
@@ -474,6 +475,5 @@ LANDING_CSS = """
   .st-key-lp .sp-foot { grid-template-columns: 1fr 1fr; }
   .st-key-lp_auth .intro { position: static; }
 }
-.stApp { outline: 8px solid red !important; }
 </style>
 """
